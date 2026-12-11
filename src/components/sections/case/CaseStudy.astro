@@ -1,0 +1,820 @@
+---
+/**
+ * Case study template (R5/R6, 2026-12-08; docs/02 §"/work/[slug]"). The standard for every featured
+ * project: editorial chapters in the homepage's language (mono numbered labels, display headings,
+ * hairline rules, tinted stages for images). Everything comes from one `CaseStudy` entry in
+ * data/case-studies.ts; optional chapters (role, design decisions, hosting) appear only when present,
+ * and chapter numbers follow.
+ *
+ * Intro (status, summary, facts, live CTA, hero screenshot) · brief · my role · approach · design
+ * decisions · key features · walkthrough (each screenshot explained) · technical · hosting note ·
+ * closing CTA (live site again + back to Selected Work).
+ *
+ * External links open in a new tab and say so (Button/TextLink `external`). No motion beyond the
+ * shared button/link hovers, so reduced motion needs nothing extra.
+ */
+import type { CaseStudy } from '@data/case-studies';
+import Button from '@components/ui/Button.astro';
+import Container from '@components/ui/Container.astro';
+import Label from '@components/ui/Label.astro';
+import TextLink from '@components/ui/TextLink.astro';
+import Screenshot from '@components/blocks/Screenshot.astro';
+
+interface Props {
+  study: CaseStudy;
+  index: number;
+  total: number;
+}
+
+const { study, index, total } = Astro.props;
+const host = study.liveUrl ? new URL(study.liveUrl).host : undefined;
+const frameHost = study.frameHost ?? host ?? 'localhost';
+const pad = (n: number) => String(n).padStart(2, '0');
+const dark = study.stage === 'dark';
+const linkLabel = study.linkLabel ?? 'Visit Live Website';
+
+type Chapter = { id: string; label: string; lead: string; em: string };
+const chapters = (
+  [
+    { id: 'brief', label: 'The brief', lead: 'The', em: 'brief' },
+    study.contribution && { id: 'role', label: 'My role', lead: 'My', em: 'role' },
+    { id: 'approach', label: 'My approach', lead: 'My', em: 'approach' },
+    study.decisions && { id: 'decisions', label: 'Design decisions', lead: 'Design', em: 'decisions' },
+    { id: 'features', label: 'Key features', lead: 'Key', em: 'features' },
+    { id: 'walkthrough', label: 'Walkthrough', lead: 'A visual', em: 'walkthrough' },
+    { id: 'technical', label: 'Technical', lead: 'Technical', em: 'implementation' },
+    study.hosting && { id: 'hosting', label: 'Hosting', lead: 'About the', em: 'demo', ...study.hosting.heading },
+  ] as (Chapter | undefined)[]
+).filter((c): c is Chapter => !!c);
+const ch = Object.fromEntries(chapters.map((c, i) => [c.id, { ...c, n: i + 1 }]));
+const total2 = chapters.length;
+---
+
+<article class:list={['cs', { 'cs--dark-stage': dark }]} aria-labelledby="cs-title">
+  <!-- Introduction -->
+  <header class="cs-intro">
+    <Container>
+      <nav class="cs-intro__crumbs" aria-label="Breadcrumb">
+        <a href="/#work" class="cs-back">
+          <span aria-hidden="true">←</span> Selected work
+        </a>
+      </nav>
+
+      <div class="cs-intro__grid">
+        <div class="cs-intro__head">
+          <p class="cs-intro__meta">
+            <Label index={index} total={total} tone="fg">
+              {study.category}
+            </Label>
+            <span class={`cs-status cs-status--${study.statusTone}`}>{study.status}</span>
+          </p>
+          <h1 class="cs-intro__title" id="cs-title">
+            {study.title}
+          </h1>
+        </div>
+
+        <div class="cs-intro__side">
+          <p class="cs-intro__summary t-lede">{study.summary}</p>
+          <div class="cs-intro__cta">
+            {study.liveUrl && (
+              <Button href={study.liveUrl} external icon="arrow-up-right" class="cs-live">
+                {linkLabel}
+              </Button>
+            )}
+            {study.hosting && (
+              <a class="cs-intro__wake" href="#hosting">
+                {study.hosting.short}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <dl class="cs-facts">
+        {study.facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <figure class="cs-stage cs-stage--hero">
+        <Screenshot shot={study.hero} host={frameHost} dark={dark} sizes="(min-width: 1440px) 1200px, 88vw" eager />
+      </figure>
+    </Container>
+  </header>
+
+  <!-- The brief -->
+  <section class="cs-sec" id="brief" aria-labelledby="brief-title">
+    <Container class="cs-sec__grid">
+      <div class="cs-sec__head">
+        <Label index={ch.brief.n} total={total2}>
+          {ch.brief.label}
+        </Label>
+        <h2 class="cs-sec__title" id="brief-title">
+          {ch.brief.lead} <em>{ch.brief.em}</em>
+        </h2>
+      </div>
+      <div class="cs-sec__body cs-prose">
+        <p class="t-lede">{study.brief.lede}</p>
+        {study.brief.body.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  <!-- My role (individual contribution) -->
+  {study.contribution && (
+    <section class="cs-sec" id="role" aria-labelledby="role-title">
+      <Container class="cs-sec__grid">
+        <div class="cs-sec__head">
+          <Label index={ch.role.n} total={total2}>
+            {ch.role.label}
+          </Label>
+          <h2 class="cs-sec__title" id="role-title">
+            {ch.role.lead} <em>{ch.role.em}</em>
+          </h2>
+        </div>
+        <div class="cs-sec__body cs-role">
+          <p class="cs-role__title">{study.contribution.title}</p>
+          <p class="cs-role__summary">{study.contribution.summary}</p>
+          <ul class="cs-role__list" role="list">
+            {study.contribution.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          {study.contribution.note && <p class="cs-role__note">{study.contribution.note}</p>}
+        </div>
+      </Container>
+    </section>
+  )}
+
+  <!-- My approach -->
+  <section class="cs-sec" id="approach" aria-labelledby="approach-title">
+    <Container class="cs-sec__grid">
+      <div class="cs-sec__head">
+        <Label index={ch.approach.n} total={total2}>
+          {ch.approach.label}
+        </Label>
+        <h2 class="cs-sec__title" id="approach-title">
+          {ch.approach.lead} <em>{ch.approach.em}</em>
+        </h2>
+      </div>
+      <ol class="cs-sec__body cs-approach" role="list">
+        {study.approach.map((a, i) => (
+          <li>
+            <span class="cs-num t-num" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <h3>{a.title}</h3>
+            <p>{a.body}</p>
+          </li>
+        ))}
+      </ol>
+    </Container>
+  </section>
+
+  <!-- Design decisions -->
+  {study.decisions && (
+    <section class="cs-sec" id="decisions" aria-labelledby="decisions-title">
+      <Container class="cs-sec__grid">
+        <div class="cs-sec__head">
+          <Label index={ch.decisions.n} total={total2}>
+            {ch.decisions.label}
+          </Label>
+          <h2 class="cs-sec__title" id="decisions-title">
+            {ch.decisions.lead} <em>{ch.decisions.em}</em>
+          </h2>
+        </div>
+        <ol class="cs-sec__body cs-approach" role="list">
+          {study.decisions.map((d, i) => (
+            <li>
+              <span class="cs-num t-num" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <h3>{d.title}</h3>
+              <p>{d.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </section>
+  )}
+
+  <!-- Key features -->
+  <section class="cs-sec" id="features" aria-labelledby="features-title">
+    <Container class="cs-sec__grid">
+      <div class="cs-sec__head">
+        <Label index={ch.features.n} total={total2}>
+          {ch.features.label}
+        </Label>
+        <h2 class="cs-sec__title" id="features-title">
+          {ch.features.lead} <em>{ch.features.em}</em>
+        </h2>
+      </div>
+      <ul class="cs-sec__body cs-features" role="list">
+        {study.features.map((f, i) => (
+          <li>
+            <span class="cs-num t-num" aria-hidden="true">
+              {pad(i + 1)}
+            </span>
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </section>
+
+  <!-- Walkthrough -->
+  <section class="cs-sec cs-walk" id="walkthrough" aria-labelledby="walk-title">
+    <Container>
+      <div class="cs-sec__grid cs-walk__intro">
+        <div class="cs-sec__head">
+          <Label index={ch.walkthrough.n} total={total2}>
+            {ch.walkthrough.label}
+          </Label>
+          <h2 class="cs-sec__title" id="walk-title">
+            {ch.walkthrough.lead} <em>{ch.walkthrough.em}</em>
+          </h2>
+        </div>
+        <p class="cs-sec__body cs-walk__lede t-lede">{study.walkthroughIntro}</p>
+      </div>
+
+      <ol class="cs-walk__list" role="list">
+        {study.walkthrough.map((w, i) => (
+          <li class="cs-walk__item">
+            <figure class="cs-walk__fig">
+              <div class="cs-stage">
+                <Screenshot
+                  shot={w.shot}
+                  host={frameHost}
+                  path={w.path}
+                  dark={dark}
+                  sizes="(min-width: 1440px) 1100px, 86vw"
+                  class={w.narrow ? 'cs-shot--narrow' : undefined}
+                />
+              </div>
+              <figcaption class="cs-walk__cap">
+                <span class="cs-num t-num">{pad(i + 1)}</span>
+                <span class="cs-walk__cap-title">{w.title}</span>
+                <span class="cs-walk__cap-body">{w.body}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+    </Container>
+  </section>
+
+  <!-- Technical implementation -->
+  <section class="cs-sec" id="technical" aria-labelledby="tech-title">
+    <Container class="cs-sec__grid">
+      <div class="cs-sec__head">
+        <Label index={ch.technical.n} total={total2}>
+          {ch.technical.label}
+        </Label>
+        <h2 class="cs-sec__title" id="tech-title">
+          {ch.technical.lead} <em>{ch.technical.em}</em>
+        </h2>
+      </div>
+      <dl class="cs-sec__body cs-tech">
+        {study.tech.map((t) => (
+          <div>
+            <dt>{t.group}</dt>
+            <dd>
+              <ul role="list">
+                {t.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Container>
+  </section>
+
+  <!-- Hosting and demo disclosure (only where the site needs one) -->
+  {study.hosting && (
+    <section class="cs-sec" id="hosting" aria-labelledby="hosting-title">
+      <Container class="cs-sec__grid">
+        <div class="cs-sec__head">
+          <Label index={ch.hosting.n} total={total2}>
+            {ch.hosting.label}
+          </Label>
+          <h2 class="cs-sec__title" id="hosting-title">
+            {ch.hosting.lead} <em>{ch.hosting.em}</em>
+          </h2>
+        </div>
+        <div class="cs-sec__body cs-hosting">
+          <p class="cs-hosting__text">{study.hosting.text}</p>
+          {study.hosting.points && (
+            <ul class="cs-hosting__points">
+              {study.hosting.points.map((pt) => (
+                <li>{pt}</li>
+              ))}
+            </ul>
+          )}
+          <p class="cs-hosting__note">{study.hosting.note}</p>
+        </div>
+      </Container>
+    </section>
+  )}
+
+  <!-- Closing CTA -->
+  <section class="cs-end" data-theme="ink" aria-labelledby="end-title">
+    <Container class="cs-end__inner">
+      <p class="t-label cs-end__kicker">{host ? `${study.status} · ${host}` : study.status}</p>
+      <h2 class="cs-end__title" id="end-title">
+        {study.closing.lead} <em>{study.closing.em}</em>
+      </h2>
+      <p class="cs-end__body">{study.closing.body}</p>
+      <div class="cs-end__actions">
+        {study.liveUrl && (
+          <Button href={study.liveUrl} external icon="arrow-up-right" variant="on-dark" class="cs-live">
+            {linkLabel}
+          </Button>
+        )}
+        <TextLink href="/#work" class="cs-end__back">
+          Back to Selected Work
+        </TextLink>
+      </div>
+    </Container>
+  </section>
+</article>
+
+<style>
+  @layer components {
+    .cs {
+      --cs-stage: var(--tint-sky);
+    }
+
+    /* Dark sites sit on a dark stage, as on the homepage's dark card. */
+    .cs--dark-stage {
+      --cs-stage: #20232a;
+    }
+
+    /* ── A. Introduction ─────────────────────────────────────────────────────── */
+    .cs-intro {
+      padding-block: var(--sp-7) var(--space-block);
+    }
+
+    .cs-intro__crumbs {
+      margin-bottom: var(--sp-8);
+    }
+
+    .cs-back {
+      display: inline-flex;
+      gap: var(--sp-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      color: var(--c-fg);
+      text-decoration: none;
+    }
+
+    .cs-back:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+
+    .cs-intro__grid {
+      display: grid;
+      gap: var(--sp-6);
+    }
+
+    .cs-intro__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-3) var(--sp-4);
+      margin: 0 0 var(--sp-5);
+    }
+
+    .cs-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--c-rule-2);
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+    }
+
+    .cs-status::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c-ember);
+    }
+
+    .cs-status--live::before {
+      background: #2f9e5b;
+    }
+
+    /* My role */
+    .cs-role {
+      display: grid;
+      gap: var(--sp-4);
+      max-width: 44em;
+    }
+
+    .cs-role__title {
+      margin: 0;
+      font-size: var(--text-xl);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-heading);
+      letter-spacing: var(--tr-heading);
+    }
+
+    .cs-role__summary,
+    .cs-role__note {
+      margin: 0;
+      color: var(--c-fg-mute);
+    }
+
+    .cs-role__list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      gap: 0 var(--gutter);
+      margin: var(--sp-2) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cs-role__list li {
+      padding-block: var(--sp-3);
+      border-top: 1px solid var(--c-rule-2);
+      font-weight: var(--fw-medium);
+    }
+
+    .cs-role__note {
+      font-size: var(--text-sm);
+    }
+
+    .cs-intro__title {
+      margin: 0;
+      font-size: var(--text-4xl);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-display);
+      letter-spacing: var(--tr-display);
+      text-wrap: balance;
+    }
+
+    .cs-intro__summary {
+      max-width: 34em;
+      margin: 0;
+    }
+
+    .cs-intro__cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-3) var(--sp-5);
+      margin-top: var(--sp-6);
+    }
+
+    .cs-intro__wake {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      color: var(--c-fg-mute);
+      text-underline-offset: 0.3em;
+    }
+
+    .cs-facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-5) var(--gutter);
+      margin: var(--space-block) 0 var(--sp-7);
+      padding-top: var(--sp-5);
+      border-top: 1px solid var(--c-rule-2);
+    }
+
+    .cs-facts dt {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      color: var(--c-fg-mute);
+    }
+
+    .cs-facts dd {
+      margin: var(--sp-2) 0 0;
+      font-size: var(--text-base);
+      font-weight: var(--fw-medium);
+    }
+
+    /* Tinted stage, as on the homepage cards. */
+    .cs-stage {
+      margin: 0;
+      padding: clamp(12px, 4.5%, 64px);
+      border-radius: var(--r-lg);
+      background: var(--cs-stage);
+    }
+
+    /* ── Chapters ───────────────────────────────────────────────────────────── */
+    .cs-sec {
+      padding-block: var(--space-block);
+      scroll-margin-top: var(--header-h);
+    }
+
+    .cs-sec + .cs-sec {
+      border-top: 1px solid var(--c-rule);
+    }
+
+    :global(.cs-sec__grid) {
+      display: grid;
+      gap: var(--sp-6) var(--gutter);
+    }
+
+    .cs-sec__head {
+      display: grid;
+      align-content: start;
+      gap: var(--sp-4);
+    }
+
+    .cs-sec__title {
+      margin: 0;
+      font-size: var(--text-2xl);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-heading);
+      letter-spacing: var(--tr-display);
+    }
+
+    .cs-sec__body {
+      min-width: 0;
+      margin: 0;
+    }
+
+    .cs-prose {
+      display: grid;
+      gap: var(--sp-5);
+      max-width: 40em;
+    }
+
+    .cs-prose p {
+      margin: 0;
+    }
+
+    .cs-prose p:not(.t-lede) {
+      color: var(--c-fg-mute);
+    }
+
+    .cs-num {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      color: var(--c-structure);
+    }
+
+    /* C. Approach: a two-by-two grid of hairline-topped notes. */
+    .cs-approach {
+      display: grid;
+      gap: var(--sp-7) var(--gutter);
+      padding: 0;
+      list-style: none;
+    }
+
+    .cs-approach li,
+    .cs-features li {
+      display: grid;
+      align-content: start;
+      gap: var(--sp-3);
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--c-rule-2);
+    }
+
+    .cs-approach h3,
+    .cs-features h3 {
+      margin: 0;
+      font-size: var(--text-lg);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-heading);
+      letter-spacing: var(--tr-heading);
+    }
+
+    .cs-approach p,
+    .cs-features p {
+      max-width: 36em;
+      margin: 0;
+      color: var(--c-fg-mute);
+    }
+
+    /* D. Features: numbered rows. */
+    .cs-features {
+      display: grid;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cs-features li {
+      padding-block: var(--sp-5);
+    }
+
+    /* E. Walkthrough */
+    .cs-walk__intro {
+      margin-bottom: var(--space-block);
+    }
+
+    .cs-walk__lede {
+      max-width: 32em;
+      align-self: end;
+    }
+
+    .cs-walk__list {
+      display: grid;
+      gap: var(--space-block);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /* Portrait or small captures: narrower frame so they are not blown up. */
+    .cs-stage :global(.cs-shot--narrow) {
+      max-width: 720px;
+      margin-inline: auto;
+    }
+
+    .cs-walk__fig {
+      display: grid;
+      gap: var(--sp-5);
+      margin: 0;
+    }
+
+    .cs-walk__cap {
+      display: grid;
+      gap: var(--sp-2);
+    }
+
+    .cs-walk__cap-title {
+      font-size: var(--text-lg);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tr-heading);
+    }
+
+    .cs-walk__cap-body {
+      max-width: 40em;
+      color: var(--c-fg-mute);
+    }
+
+    /* F. Technical */
+    .cs-tech {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+      gap: var(--sp-6) var(--gutter);
+    }
+
+    .cs-tech > div {
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--c-rule-2);
+    }
+
+    .cs-tech dt {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      color: var(--c-fg-mute);
+    }
+
+    .cs-tech dd {
+      margin: var(--sp-3) 0 0;
+    }
+
+    .cs-tech ul {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /* G. Hosting: a plain dashed note, not an alarm. */
+    .cs-hosting {
+      display: grid;
+      gap: var(--sp-4);
+      max-width: 44em;
+      padding: var(--sp-6);
+      border: 1px dashed var(--c-rule-2);
+      border-radius: var(--r-md);
+    }
+
+    .cs-hosting__text {
+      margin: 0;
+      font-size: var(--text-lg);
+      line-height: var(--lh-lede);
+    }
+
+    .cs-hosting__points {
+      display: grid;
+      gap: var(--sp-2);
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    .cs-hosting__note {
+      margin: 0;
+      color: var(--c-fg-mute);
+    }
+
+    /* H. Closing CTA */
+    .cs-end {
+      padding-block: var(--space-section);
+      background: var(--c-bg);
+      color: var(--c-fg);
+    }
+
+    :global(.cs-end__inner) {
+      display: grid;
+      justify-items: start;
+      gap: var(--sp-5);
+    }
+
+    .cs-end__kicker {
+      margin: 0;
+      color: var(--c-fg-mute);
+    }
+
+    .cs-end__title {
+      margin: 0;
+      font-size: var(--text-3xl);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-display);
+      letter-spacing: var(--tr-display);
+    }
+
+    .cs-end__body {
+      max-width: 32em;
+      margin: 0;
+      color: var(--c-fg-mute);
+    }
+
+    .cs-end__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-4) var(--sp-6);
+      margin-top: var(--sp-3);
+    }
+
+    /* ── Wider screens ──────────────────────────────────────────────────────── */
+    @media (width >= 720px) {
+      .cs-facts {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .cs-approach {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cs-features li {
+        grid-template-columns: 3rem minmax(0, 0.8fr) minmax(0, 1.2fr);
+        column-gap: var(--gutter);
+      }
+
+      .cs-features li p {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .cs-walk__cap {
+        grid-template-columns: 3rem minmax(0, 0.8fr) minmax(0, 1.2fr);
+        column-gap: var(--gutter);
+        align-items: baseline;
+      }
+    }
+
+    @media (width >= 1000px) {
+      .cs-intro__grid {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        align-items: end;
+        column-gap: var(--sp-8);
+      }
+
+      :global(.cs-sec__grid) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+
+      .cs-sec__head {
+        grid-column: 1 / 5;
+      }
+
+      .cs-sec__body {
+        grid-column: 5 / 13;
+      }
+
+      .cs-walk__list {
+        padding-inline: 4%;
+      }
+    }
+  }
+</style>

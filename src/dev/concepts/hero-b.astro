@@ -1,0 +1,371 @@
+---
+/**
+ * Hero concept B: Blueprint composition. A drafting grid, a technical drawing placeholder with numbered
+ * callouts, and the name annotated like a drawing (dimension bar + baseline). Ember is a single accent.
+ */
+import ConceptPage from './ConceptPage.astro';
+import Button from '@components/ui/Button.astro';
+import Container from '@components/ui/Container.astro';
+
+const callouts = [
+  'Semantic, accessible markup',
+  'A performance budget from day one',
+  'A design system, not one-off pages',
+];
+---
+
+<ConceptPage
+  id="b"
+  name="Blueprint composition"
+  summary="The page reads like a technical drawing: a faint drafting grid, a placeholder drawing with numbered callouts, and the name annotated with a dimension bar and baseline. Ember is reserved for one callout and the primary button. Strongest engineering signal; least personal (no portrait)."
+>
+  <section class="hero-b" aria-labelledby="hero-title">
+    <Container class="cx-hero hero-b__inner">
+      <div class="hero-b__meta">
+        <p class="cx-eyebrow">Sheet KP-01 · [City], [Country] · [UTC+x]</p>
+
+        <dl class="cx-panel hero-b__panel">
+          <dt>Status</dt>
+          <dd>[Available from month]</dd>
+          <dt>Based in</dt>
+          <dd>[City, UTC+x]</dd>
+          <dt>Stack</dt>
+          <dd>[To be confirmed]</dd>
+        </dl>
+      </div>
+
+      <div class="hero-b__intro">
+        <p class="cx-lede">
+          <span class="draft">
+            I design and build websites and web apps the way engineers draw plans: precisely, and to last.
+          </span>
+        </p>
+        <div class="cx-ctas">
+          <Button href="#contact">Start a project</Button>
+          <Button href="#work" variant="secondary">
+            See selected work
+          </Button>
+        </div>
+      </div>
+
+      <figure class="hero-b__figure">
+        <svg
+          class="hero-b__drawing"
+          viewBox="0 0 640 400"
+          role="img"
+          aria-label="Placeholder technical drawing of a web page"
+        >
+          <rect x="1" y="1" width="638" height="398" rx="14" class="s"></rect>
+          <line x1="1" y1="40" x2="639" y2="40" class="s"></line>
+          <circle cx="24" cy="20" r="5" class="s"></circle>
+          <circle cx="42" cy="20" r="5" class="s"></circle>
+          <circle cx="60" cy="20" r="5" class="s"></circle>
+          <rect x="140" y="12" width="360" height="16" rx="8" class="s faint"></rect>
+          <!-- page content -->
+          <rect x="32" y="68" width="300" height="22" rx="3" class="s"></rect>
+          <rect x="32" y="100" width="220" height="10" rx="2" class="s faint"></rect>
+          <rect x="32" y="118" width="250" height="10" rx="2" class="s faint"></rect>
+          <rect x="32" y="146" width="96" height="28" rx="14" class="s"></rect>
+          <rect x="372" y="68" width="236" height="160" rx="8" class="s hatch"></rect>
+          <rect x="32" y="256" width="180" height="112" rx="8" class="s"></rect>
+          <rect x="230" y="256" width="180" height="112" rx="8" class="s"></rect>
+          <rect x="428" y="256" width="180" height="112" rx="8" class="s"></rect>
+          <!-- dimension: content width -->
+          <line x1="32" y1="242" x2="608" y2="242" class="s dim"></line>
+          <line x1="32" y1="236" x2="32" y2="248" class="s"></line>
+          <line x1="608" y1="236" x2="608" y2="248" class="s"></line>
+          <text x="320" y="238" class="t" text-anchor="middle">
+            12 COL · 1360
+          </text>
+          <!-- callouts -->
+          <circle cx="342" cy="79" r="11" class="c c--accent"></circle>
+          <text x="342" y="83" class="n n--on-accent" text-anchor="middle">
+            1
+          </text>
+          <circle cx="140" cy="160" r="11" class="c"></circle>
+          <text x="140" y="164" class="n" text-anchor="middle">
+            2
+          </text>
+          <circle cx="420" cy="312" r="11" class="c"></circle>
+          <text x="420" y="316" class="n" text-anchor="middle">
+            3
+          </text>
+        </svg>
+        <figcaption>
+          <span class="cx-caption">Fig. 01 · Placeholder drawing</span>
+          <ol class="hero-b__callouts" role="list">
+            {callouts.map((text, i) => (
+              <li>
+                <span class:list={['hero-b__num', i === 0 && 'hero-b__num--accent']}>{i + 1}</span>
+                <span class="draft">{text}</span>
+              </li>
+            ))}
+          </ol>
+        </figcaption>
+      </figure>
+
+      <div class="hero-b__title">
+        <h1 class="cx-name" id="hero-title">
+          <span class="cx-name__role">
+            [Software developer] building <em>[websites and web apps]</em>
+          </span>
+          <span class="hero-b__namebox">
+            <span class="hero-b__dimbar" aria-hidden="true">
+              <span>Geist 700 · fits 12 col</span>
+            </span>
+            <span class="cx-name__text">Kelan Parker</span>
+          </span>
+        </h1>
+        <p class="hero-b__baseline" aria-hidden="true">
+          <span>Baseline · 0</span>
+        </p>
+      </div>
+    </Container>
+  </section>
+</ConceptPage>
+
+<style>
+  @layer components {
+    /* Drafting grid: Blueprint hairlines on Paper, fading out towards the edges. */
+    .hero-b {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .hero-b::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, var(--c-structure-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--c-structure-soft) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at 60% 40%, #000 30%, transparent 80%);
+    }
+
+    .hero-b :global(.hero-b__inner) {
+      /* Also capped by viewport height: the annotated name block is tall on short laptops (1366×700). */
+      --name-size: min(var(--text-mega), 100cqi / 5.44, 100svh - var(--header-h) - 28rem);
+
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: var(--sp-6);
+    }
+
+    .hero-b__meta {
+      order: 1;
+      display: grid;
+      gap: var(--sp-4);
+    }
+
+    .hero-b__title {
+      order: 2;
+    }
+
+    .hero-b__intro {
+      order: 3;
+    }
+
+    .hero-b__figure {
+      order: 4;
+    }
+
+    .hero-b__panel {
+      padding: var(--sp-4);
+      border: 1px solid var(--c-structure);
+      border-radius: var(--r-sm);
+      background: var(--c-bg);
+    }
+
+    .hero-b__figure {
+      display: grid;
+      gap: var(--sp-4);
+      margin: 0;
+    }
+
+    .hero-b__drawing {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--c-bg);
+      border-radius: 14px;
+    }
+
+    .hero-b__drawing .s {
+      fill: none;
+      stroke: var(--c-structure);
+      stroke-width: 1.25;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .hero-b__drawing .faint {
+      stroke-opacity: 0.45;
+    }
+
+    .hero-b__drawing .hatch {
+      fill: var(--c-structure-soft);
+    }
+
+    .hero-b__drawing .dim {
+      stroke-dasharray: 4 4;
+    }
+
+    .hero-b__drawing .t {
+      fill: var(--c-structure);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-b__drawing .c {
+      fill: var(--c-bg);
+      stroke: var(--c-structure);
+      stroke-width: 1.25;
+    }
+
+    .hero-b__drawing .c--accent {
+      fill: var(--c-accent);
+      stroke: var(--c-accent);
+    }
+
+    .hero-b__drawing .n {
+      fill: var(--c-structure);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .hero-b__drawing .n--on-accent {
+      fill: var(--c-on-accent);
+    }
+
+    .hero-b__callouts {
+      display: grid;
+      gap: var(--sp-2);
+      margin: var(--sp-2) 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--text-sm);
+    }
+
+    .hero-b__callouts li {
+      display: flex;
+      align-items: baseline;
+      gap: var(--sp-3);
+    }
+
+    .hero-b__num {
+      display: inline-grid;
+      flex-shrink: 0;
+      place-items: center;
+      width: 1.6em;
+      height: 1.6em;
+      border: 1px solid var(--c-structure);
+      border-radius: 50%;
+      color: var(--c-structure);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+
+    .hero-b__num--accent {
+      border-color: var(--c-accent);
+      background: var(--c-accent);
+      color: var(--c-on-accent);
+    }
+
+    /* Name annotations: a dimension bar above, a baseline rule below. */
+    .hero-b__namebox {
+      display: block;
+      width: max-content;
+      max-width: 100%;
+    }
+
+    .hero-b__dimbar {
+      position: relative;
+      display: block;
+      height: 12px;
+      margin-bottom: var(--sp-2);
+      border-inline: 1px solid var(--c-structure);
+      background: linear-gradient(var(--c-structure), var(--c-structure)) center / 100% 1px no-repeat;
+    }
+
+    .hero-b__dimbar span {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      padding-inline: var(--sp-2);
+      background: var(--c-bg);
+      color: var(--c-structure);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: var(--fw-regular);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+
+    .hero-b__baseline {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0;
+      border-top: 1px solid var(--c-structure);
+    }
+
+    .hero-b__baseline span {
+      padding-top: var(--sp-1);
+      color: var(--c-structure);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+    }
+
+    /* Desktop: drawing top-right, intro left, annotated name across the bottom. */
+    @media (width >= 900px) {
+      .hero-b :global(.hero-b__inner) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: auto 1fr auto;
+        align-content: stretch;
+        gap: var(--sp-5) var(--gutter);
+      }
+
+      .hero-b__meta {
+        grid-area: 1 / 1 / 2 / 6;
+        align-self: start;
+      }
+
+      /* Desktop: the panel becomes a one-line spec strip (label above value, three cells). */
+      .hero-b__panel {
+        grid-template-columns: repeat(3, auto);
+        grid-auto-flow: column;
+        grid-template-rows: auto auto;
+        justify-content: start;
+        gap: var(--sp-1) var(--sp-6);
+        padding: var(--sp-3) var(--sp-4);
+      }
+
+      .hero-b__intro {
+        grid-area: 2 / 1 / 3 / 6;
+        align-self: end;
+        padding-bottom: var(--sp-5);
+      }
+
+      .hero-b__figure {
+        grid-area: 1 / 6 / 3 / 13;
+        align-self: end;
+        grid-template-columns: minmax(0, 1fr) 11rem;
+        align-items: end;
+        /* Keep the drawing inside short viewports too (1366×700). */
+        max-width: calc((min(100svh, 960px) - var(--header-h) - 21rem) * 1.6 + 11rem + var(--sp-4));
+        justify-self: end;
+        width: 100%;
+      }
+
+      .hero-b__title {
+        grid-area: 3 / 1 / 4 / 13;
+      }
+    }
+  }
+</style>

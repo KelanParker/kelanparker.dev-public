@@ -1,0 +1,90 @@
+---
+/**
+ * Custom cursor dot (hero completion; reference docs/18 §1.4). Behaviour: src/scripts/modules/cursor.ts.
+ * Not rendered until the module shows it (data-on), so no-JS, touch and reduced motion never see it.
+ */
+---
+
+<div class="cur" aria-hidden="true" data-module="cursor">
+  <span class="cur__dot"></span>
+  <span class="cur__view"></span>
+</div>
+
+<style>
+  @layer components {
+    .cur {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: var(--z-cursor);
+      width: 0;
+      height: 0;
+      display: none;
+      pointer-events: none;
+    }
+
+    /* Rendered (and blended) only while shown: a fixed blend layer costs a whole-page composite, so pages
+       without a mouse in use pay nothing. Inverts what is underneath: orange → blue, cream → near-black,
+       white → black, dark → white. */
+    .cur[data-on] {
+      display: block;
+      mix-blend-mode: difference;
+      will-change: transform;
+    }
+
+    .cur__dot {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff;
+      transition: scale var(--dur-2) var(--ease-out);
+    }
+
+    /* Over links and buttons: 10px → 34px (the reference's measured sizes). */
+    .cur[data-hover] .cur__dot {
+      scale: 3.4;
+    }
+
+    /* Over a project visual ([data-cur-view]): the dot gives way to an orange disc with a label
+       (typography/hover refinement, 2026-12-09). No blending here, so the orange stays orange. */
+    .cur[data-view] {
+      mix-blend-mode: normal;
+    }
+
+    .cur[data-view] .cur__dot {
+      scale: 0;
+    }
+
+    .cur__view {
+      position: absolute;
+      top: -3.75rem;
+      left: -3.75rem;
+      display: grid;
+      place-items: center;
+      width: 7.5rem;
+      height: 7.5rem;
+      border-radius: 50%;
+      background: var(--c-accent);
+      color: var(--c-on-accent);
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: var(--fw-semibold);
+      white-space: nowrap;
+      scale: 0.15;
+      opacity: 0;
+      transition:
+        scale 0.5s var(--ease-out),
+        opacity var(--dur-2) var(--ease-out);
+    }
+
+    .cur[data-view] .cur__view {
+      scale: 1;
+      opacity: 1;
+    }
+
+    /* Hiding the native cursor (html.has-cur) lives in utilities.css, so it outranks component cursors. */
+  }
+</style>

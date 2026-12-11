@@ -1,0 +1,163 @@
+/*
+ * Self-hosted fonts (D3). Official files, see public/fonts/README.md.
+ * Inter is preloaded (BaseLayout; the homepage adds Big Shoulders). Fallback faces use metric overrides computed by
+ * `npm run fonts:measure` so the swap causes minimal layout shift.
+ */
+@layer tokens {
+  @font-face {
+    font-family: 'Geist';
+    src: url('/fonts/geist-variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('/fonts/geist-mono-variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Instrument Serif';
+    src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  /*
+   * Rebuild fonts (R-1, approved 2026-12-08): Inter, Spline Sans Mono, Big Shoulders. Official Google
+   * Fonts Latin subsets via Fontsource (public/fonts/README.md). They download only where a rebuilt
+   * section uses them; the hero preloads Inter and Big Shoulders on the homepage.
+   */
+  @font-face {
+    font-family: 'Inter';
+    src: url('/fonts/inter-latin-variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Spline Sans Mono';
+    src: url('/fonts/spline-sans-mono-latin-variable.woff2') format('woff2');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Big Shoulders';
+    src: url('/fonts/big-shoulders-latin-variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  /* Rebuild fallbacks: values from `npm run fonts:measure` (font tables). */
+  /* The hero name. Absolutely positioned, so the swap can't move other content, but CLS still counts the
+     name's own movement (measured: 0.001 when the font arrived after first paint). Impact, matched in
+     the browser at weight 800: size-adjust = Big Shoulders' "Kelan" width ÷ Impact's (2171.7 ÷ 2348.6);
+     ascent/descent = Big Shoulders' metrics (0.986 / 0.215) ÷ size-adjust. A weight range stops the
+     browser synthesising bold on Impact's single weight. */
+  @font-face {
+    font-family: 'Big Shoulders Fallback';
+    src: local('Impact');
+    font-weight: 100 900;
+    size-adjust: 92.47%;
+    ascent-override: 106.63%;
+    descent-override: 23.25%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'Inter Fallback';
+    src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
+    size-adjust: 106.59%;
+    ascent-override: 90.89%;
+    descent-override: 22.63%;
+    line-gap-override: 0%;
+  }
+
+  /* Inter at weight 500 (hero nav, actions) is wider than at 400: 8.4–9.9% wider than Arial for the nav
+     words, measured in the browser, so a separate face (without it the nav shifted about 3.5px when
+     Inter arrived after first paint). ascent/descent = Inter's 0.9688 / 0.2412 ÷ size-adjust. */
+  @font-face {
+    font-family: 'Inter Fallback';
+    src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
+    font-weight: 450 549;
+    size-adjust: 109.1%;
+    ascent-override: 88.8%;
+    descent-override: 22.11%;
+    line-gap-override: 0%;
+  }
+
+  /* Heavier weights keep the original values (without this face the browser would match 600 to the
+     500 face above). */
+  @font-face {
+    font-family: 'Inter Fallback';
+    src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
+    font-weight: 550 900;
+    size-adjust: 106.59%;
+    ascent-override: 90.89%;
+    descent-override: 22.63%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'Spline Sans Mono Fallback';
+    src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('Cousine');
+    size-adjust: 99.98%;
+    ascent-override: 96.37%;
+    descent-override: 23.65%;
+    line-gap-override: 0%;
+  }
+
+  /*
+   * Fallbacks. Starting values came from `npm run fonts:measure` (font tables); size-adjust was then
+   * calibrated against real rendering (tests/fonts.spec.ts), separately for regular and bold, because
+   * Geist's width grows faster with weight than Arial's. ascent/descent = font metric ÷ size-adjust.
+   * Liberation Sans / Arimo / Cousine are metric-compatible stand-ins on Linux.
+   */
+  @font-face {
+    font-family: 'Geist Fallback';
+    src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
+    font-weight: 100 500;
+    size-adjust: 103%;
+    ascent-override: 97.57%;
+    descent-override: 28.64%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'Geist Fallback';
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold');
+    font-weight: 600 900;
+    size-adjust: 101%;
+    ascent-override: 99.5%;
+    descent-override: 29.21%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'Geist Mono Fallback';
+    src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('Cousine');
+    size-adjust: 99.98%;
+    ascent-override: 100.52%;
+    descent-override: 29.5%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'Instrument Serif Fallback';
+    src: local('Georgia Italic'), local('Georgia-Italic'), local('Georgia');
+    font-style: italic;
+    size-adjust: 78%;
+    ascent-override: 126.92%;
+    descent-override: 39.74%;
+    line-gap-override: 0%;
+  }
+}

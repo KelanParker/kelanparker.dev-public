@@ -1,0 +1,75 @@
+---
+/**
+ * 404 (2026-12-10, launch preparation): Astro builds this to dist/404.html, which static hosts serve for
+ * unknown URLs (most do so automatically; see docs/DEPLOYMENT-CHECKLIST.md). noindex, and not in the
+ * sitemap (@astrojs/sitemap skips 404 pages). Functional copy only; it makes no claims. Type scale follows
+ * the /services/ intro so the page needs no new design.
+ */
+import PageLayout from '@layouts/PageLayout.astro';
+import Container from '@components/ui/Container.astro';
+import Button from '@components/ui/Button.astro';
+---
+
+<PageLayout title="Page not found" description="This page does not exist or has moved." noindex>
+  <section class="nf" aria-labelledby="nf-title">
+    <Container>
+      <p class="nf__code">404</p>
+      <h1 class="nf__title" id="nf-title">
+        This page doesn’t exist.
+      </h1>
+      <p class="nf__lead">The link may be out of date, or the page may have moved.</p>
+      <div class="nf__actions">
+        <Button href="/" icon="arrow-right">
+          Back to the homepage
+        </Button>
+        <Button href="/services/" variant="secondary">
+          See services
+        </Button>
+      </div>
+    </Container>
+  </section>
+</PageLayout>
+
+<style>
+  @layer components {
+    /* Fills the first screen so the footer starts below the fold, as on every other page: its scroll-linked
+       parallax (Footer.astro) assumes it is scrolled into view, not visible on load. */
+    .nf {
+      box-sizing: border-box;
+      min-height: 100svh;
+      padding-block: clamp(7.5rem, 11vw, 10.5rem) clamp(5rem, 9vw, 8rem);
+    }
+
+    .nf__code {
+      margin: 0 0 1.2rem;
+      color: var(--c-ink-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      letter-spacing: 0.04em;
+    }
+
+    .nf__title {
+      margin: 0;
+      font-size: clamp(2.75rem, 1rem + 5vw, 7rem);
+      font-weight: var(--fw-semibold);
+      line-height: 0.92;
+      letter-spacing: -0.06em;
+      text-wrap: balance;
+    }
+
+    .nf__lead {
+      max-width: 34em;
+      margin: 1.6rem 0 0;
+      color: var(--c-ink-2);
+      font-size: var(--text-base);
+      line-height: 1.5;
+    }
+
+    .nf__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+  }
+</style>

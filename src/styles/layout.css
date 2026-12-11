@@ -1,0 +1,61 @@
+/* Containers, grid and section rhythm (docs/03 §3–4). */
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: calc(var(--w-wide) + 2 * var(--margin));
+    margin-inline: auto;
+    padding-inline: var(--margin);
+  }
+
+  .container--max {
+    max-width: calc(var(--w-max) + 2 * var(--margin));
+  }
+
+  .container--text {
+    max-width: calc(var(--w-text) + 2 * var(--margin));
+  }
+
+  .container--full {
+    max-width: none;
+  }
+
+  /*
+   * 4 / 6 / 12 columns. Children are full width below sm; set --span-sm (of 6) and --span (of 12)
+   * to span columns at sm and md+.
+   */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--sp-6);
+  }
+
+  .grid > * {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 600px) {
+    .grid > * {
+      grid-column: span var(--span-sm, 6);
+    }
+  }
+
+  @media (width >= 900px) {
+    .grid > * {
+      grid-column: span var(--span, 12);
+    }
+  }
+
+  .section {
+    padding-block: var(--space-section);
+  }
+
+  .stack > * + * {
+    margin-top: var(--stack-gap, var(--sp-4));
+  }
+
+  /* Offset for content below the fixed header. */
+  .below-header {
+    padding-top: var(--header-h);
+  }
+}

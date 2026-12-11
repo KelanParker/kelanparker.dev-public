@@ -1,0 +1,28 @@
+---
+/**
+ * Case study pages (/work/<slug>/, docs/05 §routes). One page per entry in data/case-studies.ts whose
+ * project passes the publication gate (P2-WORK). The site header is shown from the top (no hero here).
+ */
+import PageLayout from '@layouts/PageLayout.astro';
+import CaseStudy from '@components/sections/case/CaseStudy.astro';
+import { caseStudies } from '@data/case-studies';
+import { getFeaturedProjects } from '@data/projects';
+import { showUnpublished } from '@utils/build';
+
+export function getStaticPaths() {
+  const featured = getFeaturedProjects(showUnpublished);
+  return caseStudies
+    .map((study) => ({ study, index: featured.findIndex((p) => p.caseStudy === `/work/${study.slug}/`) }))
+    .filter(({ index }) => index >= 0)
+    .map(({ study, index }) => ({
+      params: { slug: study.slug },
+      props: { study, index: index + 1, total: featured.length },
+    }));
+}
+
+const { study, index, total } = Astro.props;
+---
+
+<PageLayout title={`${study.title}: case study`} description={study.summary}>
+  <CaseStudy study={study} index={index} total={total} />
+</PageLayout>

@@ -1,0 +1,87 @@
+---
+/**
+ * Text link (docs/03 §8): resting hairline underline at 0.2em offset; on hover/focus a
+ * currentColor underline grows from the left (transform only).
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  external?: boolean;
+  tone?: 'fg' | 'link';
+  class?: string;
+}
+
+const { href, external = false, tone = 'fg', class: className, ...rest } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['tlink', `tlink--${tone}`, className]}
+  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+  {...rest}
+>
+  <span class="tlink__text">
+    <slot />
+  </span>
+  {external && <Icon name="arrow-up-right" size={16} class="tlink__icon" />}
+  {external && <span class="sr-only"> (opens in a new tab)</span>}
+</a>
+
+<style>
+  @layer components {
+    .tlink {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.25em;
+      text-decoration: none;
+      font-weight: var(--fw-medium);
+    }
+
+    .tlink--fg {
+      color: var(--c-fg);
+    }
+
+    .tlink--link {
+      color: var(--c-link);
+    }
+
+    .tlink__text {
+      position: relative;
+      padding-bottom: 0.12em;
+      background: linear-gradient(var(--c-rule-2), var(--c-rule-2)) left bottom / 100% 1px no-repeat;
+    }
+
+    .tlink__text::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      height: 1px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform var(--dur-3) var(--ease-out);
+    }
+
+    .tlink__icon {
+      align-self: center;
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .tlink:hover .tlink__text::after {
+        transform: scaleX(1);
+      }
+
+      .tlink:hover .tlink__icon {
+        transform: translate(2px, -2px);
+      }
+    }
+
+    .tlink:focus-visible .tlink__text::after {
+      transform: scaleX(1);
+    }
+  }
+</style>

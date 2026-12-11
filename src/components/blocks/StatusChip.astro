@@ -1,0 +1,40 @@
+---
+/** Availability status (docs/02 §0): Ember dot + mono label. Static in Phase 2 (no pulse yet). */
+import { site } from '@data/site';
+
+interface Props {
+  compact?: boolean;
+  class?: string;
+}
+
+const { compact = false, class: className } = Astro.props;
+---
+
+<span class:list={['status', compact && 'status--compact', className]}>
+  <span class="status__dot" aria-hidden="true"></span>
+  <span class:list={[compact && 'sr-only']}>{site.availability}</span>
+</span>
+
+<style>
+  @layer components {
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      color: var(--c-fg-mute);
+      white-space: nowrap;
+    }
+
+    .status__dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--c-accent);
+    }
+  }
+</style>

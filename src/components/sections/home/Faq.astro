@@ -1,0 +1,237 @@
+---
+/**
+ * FAQ (rebuilt 2026-12-09; reference: ashishtewari.in `section.faq`). Two columns (1fr | 1.3fr): heading
+ * and a small "still deciding?" note on the left; the accordion on the right, between a firm top rule and
+ * hairlines. Native <details>/<summary> (works without JS, exclusive via `name`); modules/faq.ts animates
+ * the height and the answer, and keeps one item open at a time. 30px round toggle: plus, then an Ember
+ * minus when open. Questions and answers are DRAFT (data/faq.ts).
+ */
+import { faq } from '@data/faq';
+import { site } from '@data/site';
+import { isSet } from '@utils/placeholder';
+import Container from '@components/ui/Container.astro';
+import Draft from '@components/ui/Draft.astro';
+import Label from '@components/ui/Label.astro';
+
+const emailIsReal = isSet(site.email);
+---
+
+<section class="faq" id="faq" aria-labelledby="faq-title" data-module="reveal">
+  <Container class="faq__inner">
+    <div class="faq__aside">
+      <div class="faq__sticky">
+        <Label index={9} total={10}>
+          FAQ
+        </Label>
+        <h2 class="faq__title" id="faq-title">
+          Questions, answered
+        </h2>
+        <div class="faq__card" data-reveal>
+          <p>
+            <Draft>
+              Still deciding? Write a few lines about your project and I’ll reply with an honest recommendation.
+            </Draft>
+          </p>
+          <a class="faq__cardlink" href={emailIsReal ? `mailto:${site.email}` : '/#contact'}>
+            Write to me
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="faq__list" data-module="faq" data-reveal>
+      {faq.map((item, i) => (
+        <details class="faq__item" name="faq" open={i === 0}>
+          <summary class="faq__question">
+            <span>
+              <Draft>{item.question}</Draft>
+            </span>
+            <span class="faq__icon" aria-hidden="true" />
+          </summary>
+          <div class="faq__answer">
+            <p>
+              <Draft>{item.answer}</Draft>
+            </p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </Container>
+</section>
+
+<style>
+  @layer components {
+    .faq {
+      padding-block: var(--space-section);
+      scroll-margin-top: var(--stack-top);
+    }
+
+    .faq :global(.faq__inner) {
+      display: grid;
+      gap: clamp(var(--sp-6), 4vw, 3rem);
+    }
+
+    .faq__sticky {
+      display: grid;
+      gap: var(--sp-5);
+      align-content: start;
+    }
+
+    .faq__title {
+      max-width: 8ch;
+      margin: 0;
+      font-size: clamp(2.5rem, 1rem + 4.1vw, 4.6rem);
+      font-weight: var(--fw-semibold);
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+    }
+
+    /* Reference .faq-card, without the photo: a quiet white note with one link. */
+    .faq__card {
+      max-width: 26rem;
+      margin-top: var(--sp-3);
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: var(--c-white);
+      box-shadow: inset 0 0 0 1px var(--c-rule);
+    }
+
+    .faq__card p {
+      margin: 0 0 8px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: -0.016em;
+    }
+
+    .faq__cardlink {
+      display: inline-block;
+      padding-block: 6px;
+      color: var(--c-fg);
+      font-size: 0.9rem;
+      font-weight: var(--fw-semibold);
+      text-decoration: none;
+      background: linear-gradient(currentcolor, currentcolor) 0 100% / 100% 1.5px no-repeat;
+      transition: background-size 0.4s var(--ease-out);
+    }
+
+    .faq__cardlink:hover {
+      background-position: 100% 100%;
+      background-size: 0 1.5px;
+    }
+
+    /* Accordion (reference .acc). */
+    .faq__list {
+      border-top: 1.5px solid var(--c-fg);
+    }
+
+    .faq__item {
+      border-bottom: 1px solid var(--c-rule);
+    }
+
+    .faq__question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-block: 24px;
+      font-size: clamp(1.0625rem, 0.75rem + 0.6vw, 1.3125rem);
+      font-weight: var(--fw-semibold);
+      line-height: 1.25;
+      letter-spacing: -0.028em;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .faq__question::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq__question:focus-visible {
+      outline: 2px solid var(--c-focus);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .faq__icon {
+      position: relative;
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--c-rule-2);
+      border-radius: 50%;
+      background: var(--c-white);
+      transition:
+        background-color 0.35s var(--ease-out),
+        border-color 0.35s var(--ease-out);
+    }
+
+    .faq__icon::before,
+    .faq__icon::after {
+      content: '';
+      position: absolute;
+      top: calc(50% - 0.75px);
+      left: 8px;
+      right: 8px;
+      height: 1.5px;
+      background: var(--c-ink);
+      transition:
+        transform 0.45s var(--ease-out),
+        background-color 0.35s var(--ease-out);
+    }
+
+    .faq__icon::after {
+      transform: rotate(90deg);
+    }
+
+    .faq__item[open]:not(.is-closing) .faq__icon {
+      border-color: var(--c-ember);
+      background: var(--c-ember);
+    }
+
+    .faq__item[open]:not(.is-closing) .faq__icon::before,
+    .faq__item[open]:not(.is-closing) .faq__icon::after {
+      background: var(--c-white);
+    }
+
+    .faq__item[open]:not(.is-closing) .faq__icon::after {
+      transform: rotate(0deg);
+    }
+
+    @media (hover: hover) {
+      .faq__question:hover .faq__icon {
+        border-color: var(--c-fg);
+      }
+
+      .faq__item[open]:not(.is-closing) .faq__question:hover .faq__icon {
+        border-color: var(--c-ember);
+      }
+    }
+
+    .faq__answer {
+      overflow: hidden;
+    }
+
+    .faq__answer p {
+      max-width: 36em;
+      margin: 0;
+      padding: 0 54px 26px 0;
+      color: var(--c-ink-2);
+      line-height: 1.55;
+    }
+
+    @media (width >= 900px) {
+      .faq :global(.faq__inner) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        column-gap: clamp(28px, 6vw, 120px);
+        align-items: start;
+      }
+    }
+
+    @media (width < 600px) {
+      .faq__answer p {
+        padding-right: 0;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,767 @@
+---
+/**
+ * Project card (R4, 2026-12-08). Editorial split: an information column (index, category, name,
+ * subtitle, summary, features, one sourced figure, status and link) beside a tinted media stage.
+ *
+ * - `shots`: a genuine screenshot in a minimal browser frame, with a second capture inset over its
+ *   corner (desktop only). AVIF/WebP via <picture>, lazy, explicit dimensions (no layout shift).
+ * - `concept` (unused since 2026-12-08): a CSS-only reconstruction of the interface with neutral sample data, exposed as
+ *   one image with a text alternative and a visible "not a deployed production system" caption.
+ *
+ * R5: a project with a case study links to it ("View case study"); that link covers the whole card
+ * (stretched ::after), and the external site is reached from the case study page.
+ *
+ * Hover (2026-12-09): only the media is the "View case" target. With a mouse the site cursor becomes an
+ * orange "View case" disc over [data-cur-view] (modules/cursor.ts); the text column never triggers it.
+ * Keyboard focus on the card link shows the same disc on the media, so nothing depends on hover.
+ *
+ * Sticky stacking is handled by the parent list (SelectedWork); this component never sets transform or
+ * overflow on the card itself (R4).
+ */
+import type { Project, Shot } from '@data/projects';
+import Label from '@components/ui/Label.astro';
+import TextLink from '@components/ui/TextLink.astro';
+
+interface Props {
+  project: Project;
+  index: number;
+  total: number;
+}
+
+const { project, index, total } = Astro.props;
+const dark = project.theme === 'dark';
+const headingId = `project-${project.slug}`;
+const srcset = (s: Shot, ext: 'avif' | 'webp') => s.widths.map((w) => `${s.base}-${w}.${ext} ${w}w`).join(', ');
+const fallback = (s: Shot) => `${s.base}-${s.widths[0]}.webp`;
+const host = project.frameHost ?? (project.link ? new URL(project.link.href).host : 'localhost');
+
+/* Concept sample data: neutral identifiers only, no real people. */
+const tablets = [
+  { id: 'TAB-01', who: 'EMP-104', state: 'Issued', since: '06:12' },
+  { id: 'TAB-02', who: '—', state: 'Available', since: '' },
+  { id: 'TAB-03', who: 'EMP-087', state: 'Issued', since: '07:40' },
+  { id: 'TAB-04', who: '—', state: 'Available', since: '' },
+];
+---
+
+<article
+  class:list={['card', `card--${project.theme}`]}
+  data-theme={dark ? 'ink' : undefined}
+  data-surface={dark ? undefined : 'tint'}
+  aria-labelledby={headingId}
+  id={project.slug}
+>
+  <div class="card__text">
+    <div class="card__top">
+      <Label index={index} total={total} tone="fg">
+        {project.category}
+      </Label>
+      <span class={`card__status card__status--${project.status.tone}`}>{project.status.label}</span>
+    </div>
+
+    <div class="card__body">
+      <h3 class="card__title" id={headingId}>
+        {project.title}
+      </h3>
+      <p class="card__subtitle">{project.subtitle}</p>
+      <p class="card__summary">{project.summary}</p>
+      <ul class="card__features" role="list">
+        {project.features.map((f) => (
+          <li>{f}</li>
+        ))}
+      </ul>
+    </div>
+
+    {(project.figure || project.stack.length > 0 || project.link || project.caseStudy) && (
+      <div class="card__foot">
+        {project.figure && (
+          <p class="card__figure">
+            <span class="card__figure-value t-num">{project.figure.value}</span>
+            <span class="card__figure-caption">{project.figure.caption}</span>
+          </p>
+        )}
+        {(project.stack.length > 0 || project.link || project.caseStudy) && (
+          <div class="card__foot-row">
+            {project.stack.length > 0 && <p class="card__stack">{project.stack.join(' · ')}</p>}
+            {project.caseStudy ? (
+              <TextLink href={project.caseStudy} class="card__link card__link--case">
+                View case study
+              </TextLink>
+            ) : (
+              project.link && (
+                <TextLink href={project.link.href} external class="card__link">
+                  {project.link.label}
+                </TextLink>
+              )
+            )}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+
+  <div class="card__media" data-cur-view={project.caseStudy ? 'View case' : undefined}>
+    {project.media.kind === 'shots' ? (
+      <div class="card__stage">
+        {project.caseStudy && (
+          <span class="card__view" aria-hidden="true">
+            View case
+          </span>
+        )}
+        <figure class="card__browser">
+          <div class="card__chrome" aria-hidden="true">
+            <span class="card__dots">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span class="card__url">{host}</span>
+          </div>
+          <picture>
+            <source
+              type="image/avif"
+              srcset={srcset(project.media.main, 'avif')}
+              sizes="(min-width: 900px) 52vw, 92vw"
+            />
+            <source
+              type="image/webp"
+              srcset={srcset(project.media.main, 'webp')}
+              sizes="(min-width: 900px) 52vw, 92vw"
+            />
+            <img
+              class="card__shot"
+              src={fallback(project.media.main)}
+              alt={project.media.main.alt}
+              width={project.media.main.width}
+              height={project.media.main.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </figure>
+        <picture class="card__inset">
+          <source type="image/avif" srcset={srcset(project.media.inset, 'avif')} sizes="22vw" />
+          <source type="image/webp" srcset={srcset(project.media.inset, 'webp')} sizes="22vw" />
+          <img
+            src={fallback(project.media.inset)}
+            alt={project.media.inset.alt}
+            width={project.media.inset.width}
+            height={project.media.inset.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </div>
+    ) : (
+      <figure class="card__stage card__stage--concept">
+        <div
+          class="concept"
+          role="img"
+          aria-label="Reconstructed tablet management dashboard with sample data: four tablets, two issued and two available, a scan-to-issue panel and recent activity."
+        >
+          <div class="concept__bar">
+            <span class="concept__brand">MCR · Tablets</span>
+            <span class="concept__nav">
+              <b>Dashboard</b>
+              <span>Issue / Return</span>
+              <span>History</span>
+              <span>Admin</span>
+            </span>
+          </div>
+          <div class="concept__grid">
+            <div class="concept__stats">
+              <p>
+                <b class="t-num">4</b>
+                <span>Tablets</span>
+              </p>
+              <p>
+                <b class="t-num">2</b>
+                <span>Issued</span>
+              </p>
+              <p>
+                <b class="t-num">2</b>
+                <span>Available</span>
+              </p>
+            </div>
+            <div class="concept__scan">
+              <span class="concept__qr" />
+              <span class="concept__scan-text">
+                <b>Scan to issue</b>
+                <span>Employee QR, then tablet QR</span>
+              </span>
+            </div>
+            <table class="concept__table">
+              <thead>
+                <tr>
+                  <th>Tablet</th>
+                  <th>Holder</th>
+                  <th>Status</th>
+                  <th>Since</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tablets.map((t) => (
+                  <tr>
+                    <td>{t.id}</td>
+                    <td>{t.who}</td>
+                    <td>
+                      <span class:list={['concept__pill', t.state === 'Issued' && 'is-issued']}>{t.state}</span>
+                    </td>
+                    <td>{t.since}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figcaption class="card__caption">{project.media.caption}</figcaption>
+      </figure>
+    )}
+  </div>
+</article>
+
+<style>
+  @layer components {
+    .card {
+      --stage: var(--tint-sky);
+      display: grid;
+      gap: var(--sp-5);
+      padding: var(--sp-4);
+      border-radius: var(--r-lg);
+      background: var(--tint-stone);
+      color: var(--c-fg);
+      scroll-margin-top: var(--stack-top);
+    }
+
+    .card--dark {
+      --stage: #262931;
+      background: var(--c-bg);
+    }
+
+    .card--sand {
+      --stage: #f1e6dc;
+      background: var(--tint-clay);
+    }
+
+    /* ── Information column ─────────────────────────────────────────────────── */
+    .card__text {
+      display: grid;
+      align-content: start;
+      gap: var(--sp-5);
+      padding: var(--sp-2);
+      min-width: 0;
+    }
+
+    .card__top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2) var(--sp-4);
+    }
+
+    .card__status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border: 1px solid var(--c-rule-2);
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .card__status::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .card__status--live::before {
+      background: #2f9e5b;
+    }
+
+    .card__status--demo::before {
+      background: var(--c-ember);
+    }
+
+    .card__status--concept {
+      border-style: dashed;
+    }
+
+    .card__status--concept::before {
+      background: transparent;
+      box-shadow: inset 0 0 0 1.5px currentColor;
+    }
+
+    .card__body {
+      display: grid;
+      gap: var(--sp-3);
+    }
+
+    .card__title {
+      margin: 0;
+      font-size: var(--text-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tr-display);
+      line-height: var(--lh-heading);
+      text-wrap: balance;
+    }
+
+    .card__subtitle {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      color: var(--c-fg-mute);
+    }
+
+    .card__summary {
+      max-width: 34em;
+      margin: var(--sp-1) 0 0;
+      font-size: var(--text-sm);
+      color: var(--c-fg-mute);
+    }
+
+    .card__features {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: var(--text-sm);
+    }
+
+    .card__features li {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .card__features li::before {
+      content: '';
+      position: absolute;
+      top: 0.62em;
+      left: 0;
+      width: 8px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .card__foot {
+      display: grid;
+      gap: var(--sp-4);
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--c-rule-2);
+    }
+
+    .card__figure {
+      display: flex;
+      align-items: baseline;
+      gap: var(--sp-3);
+      margin: 0;
+    }
+
+    .card__figure-value {
+      font-size: var(--text-2xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tr-display);
+      line-height: 1;
+    }
+
+    .card__figure-caption {
+      font-size: var(--text-sm);
+      color: var(--c-fg-mute);
+    }
+
+    .card__foot-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2) var(--sp-4);
+    }
+
+    .card__stack {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      color: var(--c-fg-mute);
+    }
+
+    .card__link {
+      font-size: var(--text-sm);
+      font-weight: var(--fw-semibold);
+    }
+
+    /* The case-study link makes the whole card clickable; it sits above the media stage. */
+    .card:has(:global(.card__link--case)) {
+      position: relative;
+    }
+
+    .card :global(.card__link--case)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+    }
+
+    /* Focus twin of the cursor's "View case" disc: shown on the media while the card link has keyboard
+       focus (the pointer version lives in Cursor.astro). */
+    .card__view {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 7.5rem;
+      height: 7.5rem;
+      border-radius: 50%;
+      background: var(--c-accent);
+      color: var(--c-on-accent);
+      font-size: var(--text-sm);
+      font-weight: var(--fw-semibold);
+      translate: -50% -50%;
+      scale: 0.4;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        scale 0.5s var(--ease-out),
+        opacity var(--dur-2) var(--ease-out);
+    }
+
+    .card:has(:global(.card__link--case:focus-visible)) .card__view {
+      scale: 1;
+      opacity: 1;
+    }
+
+    /* ── Media stage ────────────────────────────────────────────────────────── */
+    .card__media {
+      order: -1;
+      min-width: 0;
+    }
+
+    .card__stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: clamp(14px, 3.5%, 40px);
+      border-radius: calc(var(--r-lg) - 6px);
+      background: var(--stage);
+      overflow: hidden;
+    }
+
+    .card__browser {
+      width: 100%;
+      margin: 0;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow:
+        0 1px 2px rgb(17 19 24 / 0.08),
+        0 18px 40px -18px rgb(17 19 24 / 0.35);
+      overflow: hidden;
+    }
+
+    .card--dark .card__browser {
+      background: #0d0e11;
+      box-shadow:
+        0 0 0 1px rgb(255 255 255 / 0.08),
+        0 18px 40px -18px rgb(0 0 0 / 0.6);
+    }
+
+    .card__chrome {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 26px;
+      padding: 0 10px;
+      border-bottom: 1px solid rgb(17 19 24 / 0.08);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #6b6f78;
+    }
+
+    .card--dark .card__chrome {
+      border-bottom-color: rgb(255 255 255 / 0.08);
+      color: #9a9ea8;
+    }
+
+    .card__dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .card__dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgb(17 19 24 / 0.16);
+    }
+
+    .card--dark .card__dots i {
+      background: rgb(255 255 255 / 0.18);
+    }
+
+    .card__url {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card__shot {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top;
+    }
+
+    /* Phones: one image per card. */
+    .card__inset {
+      display: none;
+    }
+
+    .card__caption {
+      justify-self: start;
+      margin: var(--sp-3) 0 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      color: var(--c-fg-mute);
+    }
+
+    /* ── Concept (unused): CSS reconstruction, sample data ───────────────────── */
+    .concept {
+      width: 100%;
+      border-radius: 12px;
+      background: #fbfaf7;
+      color: #1b1d22;
+      box-shadow:
+        0 1px 2px rgb(17 19 24 / 0.08),
+        0 18px 40px -18px rgb(17 19 24 / 0.35);
+      font-size: 11px;
+      overflow: hidden;
+    }
+
+    .concept__bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #1b1d22;
+      color: #f2f0eb;
+    }
+
+    .concept__brand {
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .concept__nav {
+      display: flex;
+      gap: 12px;
+      color: #a9adb6;
+      white-space: nowrap;
+    }
+
+    /* Phones: only the active view, so the mock bar never clips. */
+    @media (width < 600px) {
+      .concept__nav span {
+        display: none;
+      }
+    }
+
+    .concept__nav b {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .concept__grid {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .concept__stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .concept__stats p {
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 8px 10px;
+      border: 1px solid #e6e2da;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .concept__stats b {
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .concept__stats span {
+      color: #5d616b;
+    }
+
+    .concept__scan {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px dashed #c9c3b8;
+      border-radius: 8px;
+    }
+
+    .concept__qr {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 4px;
+      background:
+        linear-gradient(#1b1d22 0 0) 3px 3px / 11px 11px no-repeat,
+        linear-gradient(#1b1d22 0 0) 26px 3px / 11px 11px no-repeat,
+        linear-gradient(#1b1d22 0 0) 3px 26px / 11px 11px no-repeat,
+        repeating-conic-gradient(#1b1d22 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+      box-shadow: inset 0 0 0 2px #fff;
+      outline: 1px solid #1b1d22;
+    }
+
+    .concept__scan-text {
+      display: grid;
+      gap: 2px;
+    }
+
+    .concept__scan-text span {
+      color: #5d616b;
+    }
+
+    .concept__table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .concept__table th {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e6e2da;
+      color: #5d616b;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .concept__table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #f0ece5;
+    }
+
+    .concept__pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e8efe6;
+      color: #2c5b33;
+    }
+
+    .concept__pill.is-issued {
+      background: #fbe3d9;
+      color: #8a2c10;
+    }
+
+    /* ── Desktop: fixed-height sticky cards ────────────────────────────────── */
+    @media (width >= 900px) {
+      .card {
+        /* TC6: always fits below the header, including short laptops. */
+        height: min(80svh, 680px, calc(100svh - var(--stack-top) - var(--sp-5)));
+        padding: var(--sp-5);
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 1fr);
+        column-gap: var(--gutter);
+      }
+
+      .card__text {
+        grid-column: 1 / 6;
+        grid-template-rows: auto 1fr auto;
+        gap: var(--sp-4);
+        padding: var(--sp-2) 0 var(--sp-1) var(--sp-2);
+        min-height: 0;
+      }
+
+      .card__body {
+        align-content: center;
+      }
+
+      .card__media {
+        order: 0;
+        grid-column: 6 / 13;
+        display: grid;
+        min-height: 0;
+      }
+
+      .card__stage {
+        min-height: 0;
+        height: 100%;
+        padding: 6% 7% 9% 7%;
+      }
+
+      .card__browser {
+        align-self: start;
+      }
+
+      .card__inset {
+        display: block;
+        position: absolute;
+        left: 3%;
+        bottom: 5%;
+        width: 44%;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow:
+          0 0 0 1px rgb(17 19 24 / 0.08),
+          0 20px 40px -16px rgb(17 19 24 / 0.45);
+      }
+
+      .card__inset img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .card__stage--concept {
+        place-content: center;
+        padding: 6%;
+      }
+
+      .concept {
+        font-size: 12px;
+      }
+
+      .concept__table {
+        font-size: 11.5px;
+      }
+    }
+
+    /* Short laptops: keep every line inside the fixed-height card. */
+    @media (width >= 900px) and (height < 820px) {
+      .card__features {
+        display: none;
+      }
+    }
+  }
+</style>

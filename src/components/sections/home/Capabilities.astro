@@ -1,0 +1,468 @@
+---
+/**
+ * Capabilities: "What I bring to a project." (2026-12-09; rebuilt after the reference re-inspection of
+ * ashishtewari.in, homepage "Five things I do well").
+ *
+ * ≥ 900px: five large rows (number · title · one-line summary) beside a sticky 3:4 dock showing the
+ * service's stage (blocks/ServiceVisual: genuine captures of one case-study project). Each row is a link
+ * to its chapter on /services/.
+ * - JS (module "capabilities"): one ink highlight slides between rows under the pointer or keyboard focus
+ *   and fades when the pointer leaves the list; the dock swaps to that row's stage (fade + settle from
+ *   1.08 scale over the previous one) and keeps the last one shown. Nothing is driven by scrolling.
+ * - No JS: the hovered row turns ink (CSS); the dock shows the first stage.
+ * < 900px: a list of rows with a small 3:4 stage thumbnail; no dock, no hover state.
+ * Reduced motion: no slide, no scale; the swap is instant.
+ */
+import { services, servicesIntro } from '@data/services';
+import Container from '@components/ui/Container.astro';
+import Label from '@components/ui/Label.astro';
+import ServiceVisual from '@components/blocks/ServiceVisual.astro';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = pad(services.length);
+---
+
+<section class="caps" id="services" aria-labelledby="caps-title">
+  <Container>
+    <header class="caps__head">
+      <Label index={4} total={10}>
+        Capabilities
+      </Label>
+      <div class="caps__head-row">
+        <h2 class="caps__title t-display" id="caps-title">
+          What I bring to a project.
+        </h2>
+        <div class="caps__side">
+          <p class="caps__intro">{servicesIntro}</p>
+          <a href="/services/" class="caps__more-link">
+            All services <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="caps__body" data-module="capabilities" data-active="0">
+      <div class="caps__list">
+        <span class="caps__hl" aria-hidden="true"></span>
+        <ol class="caps__rows" role="list">
+          {services.map((service, i) => (
+            <li class="caps__row" data-index={i}>
+              <a class="caps__link" href={`/services/#${service.id}`}>
+                <span class="caps__thumb" aria-hidden="true">
+                  <ServiceVisual stage={service.stage} vw={{ wide: 1, narrow: 22 }} decorative />
+                </span>
+                <span class="caps__num" aria-hidden="true">
+                  {pad(i + 1)}
+                </span>
+                <h3 class="caps__row-title">{service.title}</h3>
+                <p class="caps__row-summary">{service.summary}</p>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="caps__dock" aria-hidden="true">
+        {services.map((service, i) => (
+          <div class:list={['caps__shot', i === 0 && 'is-on']} data-index={i}>
+            <ServiceVisual stage={service.stage} vw={{ wide: 30, narrow: 1 }} decorative />
+          </div>
+        ))}
+        <span class="caps__tag">
+          <span class="caps__tag-num">01</span> / {total}
+        </span>
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  @layer components {
+    .caps {
+      padding-block: var(--space-section);
+      border-top: 1px solid var(--c-rule);
+      scroll-margin-top: var(--stack-top);
+    }
+
+    .caps__head {
+      display: grid;
+      gap: var(--sp-5);
+      margin-bottom: clamp(var(--sp-6), 3.6vw, 3.5rem);
+    }
+
+    .caps__head-row {
+      display: grid;
+      gap: var(--sp-5);
+      align-items: end;
+    }
+
+    .caps__title {
+      margin: 0;
+      max-width: 11em;
+    }
+
+    .caps__side {
+      display: grid;
+      gap: var(--sp-4);
+      justify-items: start;
+    }
+
+    .caps__intro {
+      max-width: 30em;
+      margin: 0;
+      color: var(--c-fg-mute);
+      font-size: var(--text-lg);
+      line-height: var(--lh-lede);
+      letter-spacing: var(--tr-lede);
+    }
+
+    .caps__more-link {
+      display: inline-flex;
+      gap: var(--sp-2);
+      align-items: baseline;
+      padding-bottom: 3px;
+      border-bottom: 1.5px solid currentcolor;
+      color: var(--c-fg);
+      font-weight: var(--fw-medium);
+      text-decoration: none;
+      transition: color 0.25s var(--ease-out);
+    }
+
+    .caps__more-link:hover {
+      color: var(--c-ember-ink);
+    }
+
+    .caps__more-link:focus-visible,
+    .caps__link:focus-visible {
+      outline: 2px solid var(--c-ember-ink);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    /* ── Rows ─────────────────────────────────────────────────────────────── */
+    .caps__list {
+      position: relative;
+      border-top: 1.5px solid var(--c-ink);
+    }
+
+    .caps__rows {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .caps__row {
+      position: relative;
+      z-index: 1;
+      border-bottom: 1px solid var(--c-rule);
+      transition: border-color 0.4s var(--ease-out);
+    }
+
+    .caps__link {
+      position: relative;
+      display: grid;
+      color: inherit;
+      text-decoration: none;
+      isolation: isolate;
+    }
+
+    .caps__row-title {
+      margin: 0;
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.055em;
+      text-wrap: balance;
+    }
+
+    .caps__row-summary {
+      margin: 0;
+      color: var(--c-ink-2);
+      line-height: 1.45;
+    }
+
+    .caps__num {
+      color: var(--c-fg-mute);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .caps__hl,
+    .caps__dock {
+      display: none;
+    }
+
+    /* ── < 900px: thumbnail + title + one line ─────────────────────────── */
+    @media (width < 900px) {
+      .caps__link {
+        grid-template-columns: 72px minmax(0, 1fr);
+        grid-template-areas:
+          'thumb title'
+          'thumb summary';
+        column-gap: var(--sp-4);
+        row-gap: 6px;
+        align-items: center;
+        padding-block: var(--sp-4);
+      }
+
+      .caps__thumb {
+        grid-area: thumb;
+        display: block;
+        aspect-ratio: 3 / 4;
+        overflow: hidden;
+        border-radius: 10px;
+      }
+
+      .caps__num {
+        display: none;
+      }
+
+      .caps__row-title {
+        grid-area: title;
+        align-self: end;
+        font-size: clamp(1.6rem, 6.6vw, 2.6rem);
+        line-height: 0.98;
+      }
+
+      .caps__row-summary {
+        grid-area: summary;
+        align-self: start;
+        color: var(--c-fg-mute);
+        font-size: var(--text-sm);
+      }
+    }
+
+    @media (600px <= width < 900px) {
+      .caps__link {
+        grid-template-columns: 104px minmax(0, 1fr);
+        column-gap: var(--sp-5);
+      }
+    }
+
+    /* ── ≥ 900px: rows + sticky 3:4 dock ─────────────────────────────────── */
+    @media (width >= 900px) {
+      .caps__head-row {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        column-gap: var(--gutter);
+      }
+
+      .caps__side {
+        justify-items: end;
+        text-align: right;
+      }
+
+      .caps__body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 30%);
+        gap: clamp(var(--sp-5), 3vw, var(--sp-7));
+        align-items: start;
+      }
+
+      .caps__thumb {
+        display: none;
+      }
+
+      .caps__link {
+        grid-template-columns: 2.5rem minmax(0, 1fr);
+        column-gap: var(--sp-5);
+        row-gap: var(--sp-2);
+        align-items: center;
+        padding-block: clamp(1.25rem, 1.8vw, 2.1rem);
+      }
+
+      .caps__num {
+        grid-row: 1 / span 2;
+      }
+
+      .caps__row-title {
+        font-size: clamp(2rem, 0.9rem + 2.5vw, 3.75rem);
+        line-height: 0.95;
+        transition: translate 0.7s var(--ease-out);
+      }
+
+      .caps__row-summary {
+        max-width: 34ch;
+        font-size: 0.97rem;
+      }
+
+      .caps__row-summary,
+      .caps__num {
+        transition: color 0.55s var(--ease-out);
+      }
+
+      /* No JS: the hovered row turns ink (the highlight element is JS only). */
+      .caps__link::before {
+        content: '';
+        position: absolute;
+        inset: 0 -14px;
+        z-index: -1;
+        border-radius: 12px;
+        background: var(--c-ink);
+        scale: 1 0;
+        transform-origin: 50% 100%;
+        transition: scale 0.5s var(--ease-out);
+      }
+
+      .caps__body:not([data-js]) .caps__link:hover {
+        color: #fff;
+
+        &::before {
+          scale: 1;
+        }
+
+        & .caps__row-summary {
+          color: rgb(255 255 255 / 0.78);
+        }
+      }
+
+      .caps__body[data-js] .caps__link::before {
+        display: none;
+      }
+
+      /* JS: one highlight slides between rows. */
+      .caps__hl {
+        position: absolute;
+        top: 0;
+        right: -14px;
+        left: -14px;
+        z-index: 0;
+        display: block;
+        height: 0;
+        border-radius: 12px;
+        background: var(--c-ink);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          translate 0.55s var(--ease-out),
+          height 0.55s var(--ease-out),
+          opacity 0.35s var(--ease-out);
+      }
+
+      .caps__hl.is-snap {
+        transition: opacity 0.35s var(--ease-out);
+      }
+
+      .caps__list.is-lit .caps__hl {
+        opacity: 1;
+      }
+
+      .caps__list.is-lit .caps__row {
+        border-bottom-color: transparent;
+      }
+
+      .caps__row.is-active {
+        color: #fff;
+
+        & .caps__row-title {
+          translate: 12px 0;
+        }
+
+        & .caps__row-summary {
+          color: rgb(255 255 255 / 0.78);
+        }
+
+        & .caps__num {
+          color: rgb(255 255 255 / 0.6);
+        }
+
+        & .caps__link:focus-visible {
+          outline-color: var(--c-ember-ink-dark);
+        }
+      }
+
+      /* The dock: one 3:4 frame, sticky beside the rows. */
+      .caps__dock {
+        position: sticky;
+        top: calc(var(--stack-top) + var(--sp-5));
+        display: block;
+        aspect-ratio: 3 / 4;
+        overflow: hidden;
+        border-radius: 20px;
+        background: var(--c-paper-2);
+      }
+
+      .caps__shot {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        opacity: 0;
+      }
+
+      .caps__shot.is-was {
+        z-index: 1;
+        opacity: 1;
+      }
+
+      .caps__shot.is-on {
+        z-index: 2;
+        opacity: 1;
+      }
+
+      .caps__shot.is-anim {
+        animation: caps-in 0.9s var(--ease-out) both;
+      }
+
+      .caps__tag {
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        z-index: 3;
+        padding: 7px 10px;
+        border-radius: var(--r-pill);
+        background: #fff;
+        color: var(--c-ink);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    /* Wide enough for the summary to sit beside the title (below this it sits underneath). */
+    @media (width >= 1200px) {
+      .caps__link {
+        grid-template-columns: 3.5rem minmax(0, 1.55fr) minmax(0, 1fr);
+      }
+
+      .caps__num {
+        grid-row: auto;
+      }
+    }
+
+    @keyframes caps-in {
+      from {
+        opacity: 0;
+        transform: scale(1.08);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .caps__hl,
+      .caps__row,
+      .caps__row-title,
+      .caps__row-summary,
+      .caps__num,
+      .caps__link::before {
+        transition: none !important;
+      }
+
+      .caps__row.is-active .caps__row-title {
+        translate: none;
+      }
+
+      .caps__shot.is-anim {
+        animation: none;
+      }
+    }
+
+    :global(html[data-motion='reduce']) :is(.caps__hl, .caps__row, .caps__row-title, .caps__row-summary, .caps__num) {
+      transition: none !important;
+    }
+
+    :global(html[data-motion='reduce']) .caps__row.is-active .caps__row-title {
+      translate: none;
+    }
+
+    :global(html[data-motion='reduce']) .caps__shot.is-anim {
+      animation: none;
+    }
+  }
+</style>

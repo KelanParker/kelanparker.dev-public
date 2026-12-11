@@ -1,0 +1,17 @@
+---
+/**
+ * Draft copy (Phase 2 decision COPY, option B): wraps wording that Kelan has not approved yet.
+ * Marked by data-draft for the release check (no visible underline since 2026-12-10, see utilities.css).
+ * Facts are never drafted: they stay as [bracketed] placeholders.
+ */
+interface Props {
+  as?: 'span' | 'p' | 'div';
+  class?: string;
+}
+
+const { as: Tag = 'span', class: className } = Astro.props;
+---
+
+<Tag class:list={['draft', className]} data-draft>
+  <slot />
+</Tag>

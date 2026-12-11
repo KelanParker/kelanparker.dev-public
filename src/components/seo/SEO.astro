@@ -1,0 +1,50 @@
+---
+/**
+ * Meta, Open Graph, Twitter card and canonical tags (docs/05 §12).
+ * Every absolute URL is built from `Astro.site`, i.e. `site` in astro.config.mjs (https://kelanparker.dev,
+ * confirmed 2026-12-10): never hard-code the domain here.
+ * Share image (2026-12-10): public/images/og/og-image.jpg, 1200×630, made from approved material only
+ * (the hero portrait and palette, name, role and the approved hero headline).
+ */
+import { site } from '@data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  canonical?: string;
+}
+
+const { title, description = site.description, noindex = false, canonical } = Astro.props;
+const fullTitle = title === site.name ? site.name : `${title} · ${site.name}`;
+const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined);
+const ogImage = Astro.site ? new URL('/images/og/og-image.jpg', Astro.site).href : undefined;
+const ogImageAlt = `${site.name}, ${site.role}: “I design and engineer clear, quick websites and web apps, built to last.”`;
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+{canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+{ogImage && (
+  <>
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+  </>
+)}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+{ogImage && <meta name="twitter:image" content={ogImage} />}
+{ogImage && <meta name="twitter:image:alt" content={ogImageAlt} />}

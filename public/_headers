@@ -1,0 +1,21 @@
+# Cloudflare Pages response headers (also valid on Netlify). Copied as-is into dist/ by Astro.
+# CSP: everything is same-origin. The one sha256 value is the inline bootstrap script in
+# src/layouts/BaseLayout.astro. If that script changes, recompute the hash (see docs/DEPLOYMENT-CHECKLIST.md §3)
+# and update it here; tests/build.spec.ts fails until they match.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-o0A4q7YPfzzwZr/btDu4BygSu5GP2+NCZN1VUi3IpnM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

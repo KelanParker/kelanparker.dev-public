@@ -1,0 +1,61 @@
+---
+/**
+ * Build-time text splitter (docs/04 §9). No runtime cost, no CLS.
+ * Accessibility: the real text is in a visually hidden copy; the split spans are aria-hidden,
+ * so screen readers read words, not letters. (aria-label on a generic element is not reliably
+ * announced, so the visually-hidden copy is used instead.)
+ *
+ * Splits graphemes with Intl.Segmenter, so accented letters and emoji stay intact.
+ * Each piece gets --i (its index) for staggering in later phases.
+ */
+interface Props {
+  text: string;
+  by?: 'words' | 'chars';
+  as?: 'span' | 'h1' | 'h2' | 'h3' | 'p' | 'div';
+  class?: string;
+}
+
+const { text, by = 'words', as: Tag = 'span', class: className } = Astro.props;
+
+const words = text.trim().split(/\s+/);
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+let charIndex = 0;
+const pieces = words.map((word, wordIndex) => ({
+  word,
+  wordIndex,
+  chars: by === 'chars' ? [...segmenter.segment(word)].map((s) => ({ char: s.segment, i: charIndex++ })) : [],
+}));
+---
+
+<Tag class:list={['split', className]} data-split={by}>
+  <span class="sr-only">{text}</span>
+  <span class="split__visual" aria-hidden="true">
+    {pieces.map(({ word, wordIndex, chars }, idx) => (
+      <>
+        <span class="split__word" style={`--i:${wordIndex}`}>
+          {by === 'chars'
+            ? chars.map(({ char, i }) => (
+                <span class="split__char" style={`--i:${i}`}>
+                  {char}
+                </span>
+              ))
+            : word}
+        </span>
+        {idx < pieces.length - 1 && ' '}
+      </>
+    ))}
+  </span>
+</Tag>
+
+<style>
+  @layer components {
+    .split__word {
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .split__char {
+      display: inline-block;
+    }
+  }
+</style>

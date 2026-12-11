@@ -1,0 +1,347 @@
+---
+/**
+ * Experience & stack (rebuilt 2026-12-09; reference: ashishtewari.in `section.cv`). Headline with a short
+ * note opposite; an ink profile card (5/12) beside a résumé list (7/12: mono label | title, note, line);
+ * the stack as a full-width band of five groups below. Facts only (data/experience.ts): freelance and
+ * project-based, no invented employers, titles, dates or certifications. Reveal: modules/reveal.ts.
+ */
+import { cv, stackGroups } from '@data/experience';
+import { site } from '@data/site';
+import Button from '@components/ui/Button.astro';
+import Container from '@components/ui/Container.astro';
+import Draft from '@components/ui/Draft.astro';
+import Icon from '@components/ui/Icon.astro';
+import Label from '@components/ui/Label.astro';
+---
+
+<section class="exp" id="experience" aria-labelledby="exp-title" data-module="reveal">
+  <Container>
+    <header class="exp__head">
+      <Label index={8} total={10}>
+        Experience &amp; stack
+      </Label>
+      <div class="exp__head-row">
+        <h2 class="exp__title" id="exp-title">
+          Experience &amp; stack
+        </h2>
+        <p class="exp__note">
+          <Draft>
+            Freelance and project-based so far: what I do now, what I’ve built, where I study and what I use.
+          </Draft>
+        </p>
+      </div>
+    </header>
+
+    <div class="exp__grid">
+      <div class="exp__card" data-theme="ink" data-reveal>
+        <div>
+          <p class="exp__mono">{site.name}</p>
+          <p class="exp__role">
+            <Draft>Full-stack developer building websites, web applications and practical business systems.</Draft>
+          </p>
+        </div>
+        <div class="exp__actions">
+          <Button href="/#contact" size="md">
+            Start a project
+          </Button>
+          <a class="exp__textlink" href="/#work">
+            See selected work
+          </a>
+        </div>
+        <p class="exp__mono">Freelance · SLIIT undergraduate</p>
+      </div>
+
+      <dl class="exp__list">
+        {cv.map((row, i) => (
+          <div
+            class:list={['exp__row', !row.label && 'exp__row--cont']}
+            data-reveal
+            style={`--reveal-delay: ${i * 60}ms`}
+          >
+            <dt class="exp__label">{row.label || <span class="sr-only">Projects</span>}</dt>
+            <dd class="exp__body">
+              <span class="exp__name">{row.title}</span>
+              {row.href ? (
+                <a class="exp__meta exp__meta--link" href={row.href}>
+                  Case study <Icon name="arrow-right" size={16} />
+                  <span class="sr-only">: {row.title}</span>
+                </a>
+              ) : (
+                row.meta && <span class="exp__meta">{row.meta}</span>
+              )}
+              <p class="exp__line">
+                <Draft>{row.body}</Draft>
+              </p>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <section class="exp__stack" aria-labelledby="stack-title" data-reveal>
+      <h3 class="exp__label exp__stack-title" id="stack-title">
+        Stack
+      </h3>
+      <div class="exp__groups">
+        {stackGroups.map((g) => (
+          <div class="exp__group">
+            <h4 class="exp__group-name">{g.group}</h4>
+            <ul class="exp__chips" role="list">
+              {g.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </Container>
+</section>
+
+<style>
+  @layer components {
+    .exp {
+      padding-block: var(--space-section);
+      scroll-margin-top: var(--stack-top);
+    }
+
+    .exp__head {
+      display: grid;
+      gap: var(--sp-5);
+    }
+
+    .exp__head-row {
+      display: grid;
+      gap: var(--sp-4);
+    }
+
+    .exp__title {
+      margin: 0;
+      font-size: clamp(2.5rem, 1rem + 4.1vw, 4.6rem);
+      font-weight: var(--fw-semibold);
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+    }
+
+    .exp__note {
+      max-width: 24rem;
+      margin: 0;
+      color: var(--c-ink-2);
+      line-height: 1.5;
+    }
+
+    .exp__grid {
+      display: grid;
+      gap: clamp(32px, 4vw, 72px);
+      margin-top: clamp(28px, 4vw, 48px);
+    }
+
+    /* Ink profile card (reference .cv-card). */
+    .exp__card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--sp-6);
+      padding: clamp(22px, 3vw, 44px);
+      border-radius: 20px;
+      background: var(--c-bg);
+      color: var(--c-fg);
+    }
+
+    .exp__mono {
+      margin: 0;
+      color: var(--c-fg-mute);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+    }
+
+    .exp__role {
+      max-width: 18ch;
+      margin: 12px 0 0;
+      font-size: clamp(1.6rem, 1rem + 1.6vw, 2.6rem);
+      font-weight: var(--fw-semibold);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .exp__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px 24px;
+    }
+
+    .exp__textlink {
+      padding-block: 6px;
+      color: var(--c-fg);
+      font-size: 0.9rem;
+      font-weight: var(--fw-semibold);
+      text-decoration: none;
+      background: linear-gradient(currentcolor, currentcolor) 0 100% / 100% 1.5px no-repeat;
+      transition: background-size 0.4s var(--ease-out);
+    }
+
+    .exp__textlink:hover {
+      background-position: 100% 100%;
+      background-size: 0 1.5px;
+    }
+
+    /* Résumé list (reference .cv-list): firm top rule, hairlines between rows. */
+    .exp__list {
+      display: grid;
+      align-content: start;
+      margin: 0;
+      border-top: 1.5px solid var(--c-fg);
+    }
+
+    .exp__row {
+      display: grid;
+      gap: 6px;
+      padding-block: 22px;
+      border-bottom: 1px solid var(--c-rule);
+    }
+
+    .exp__row--cont .exp__label {
+      display: none;
+    }
+
+    .exp__label {
+      margin: 0;
+      padding-top: 4px;
+      color: var(--c-fg-mute);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 400;
+    }
+
+    .exp__body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 6px 16px;
+      margin: 0;
+    }
+
+    .exp__name {
+      font-size: clamp(1.125rem, 0.8rem + 0.6vw, 1.375rem);
+      font-weight: var(--fw-semibold);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+    }
+
+    .exp__meta {
+      color: var(--c-fg-mute);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      white-space: nowrap;
+    }
+
+    .exp__meta--link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--c-link);
+      text-decoration: none;
+    }
+
+    .exp__meta--link :global(svg) {
+      transition: transform 0.35s var(--ease-out);
+    }
+
+    .exp__meta--link:hover :global(svg) {
+      transform: translateX(3px);
+    }
+
+    .exp__line {
+      grid-column: 1 / -1;
+      max-width: 56ch;
+      margin: 0;
+      color: var(--c-ink-2);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    /* Stack band: five groups of pills (reference .cv-tools). */
+    .exp__stack {
+      display: grid;
+      gap: var(--sp-4);
+      margin-top: clamp(40px, 5vw, 80px);
+      padding-top: 22px;
+      border-top: 1.5px solid var(--c-fg);
+    }
+
+    .exp__groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: var(--sp-6) clamp(var(--sp-5), 2.4vw, 2.5rem);
+    }
+
+    .exp__group-name {
+      margin: 0 0 12px;
+      font-size: 1.0625rem;
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.025em;
+    }
+
+    .exp__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .exp__chips li {
+      padding: 5px 12px;
+      border: 1px solid var(--c-rule-2);
+      border-radius: 999px;
+      color: var(--c-ink-2);
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+
+    @media (width >= 600px) {
+      .exp__row {
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .exp__row--cont .exp__label {
+        display: block;
+      }
+
+      .exp__row--cont {
+        padding-top: 14px;
+      }
+
+      .exp__stack {
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 16px;
+      }
+    }
+
+    @media (width >= 900px) {
+      .exp__head-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        column-gap: var(--sp-6);
+      }
+
+      .exp__note {
+        justify-self: end;
+        text-align: right;
+      }
+
+      .exp__grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+    }
+
+    @media (width >= 1200px) {
+      .exp__groups {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+  }
+</style>

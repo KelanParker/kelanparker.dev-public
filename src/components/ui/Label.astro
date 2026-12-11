@@ -1,0 +1,75 @@
+---
+/**
+ * Mono label (docs/03 §2 "Label" style). Optional numbering "01 / 05" with a blueprint tick,
+ * the recurring Structure-layer device (docs/01 §4).
+ */
+interface Props {
+  as?: 'span' | 'p' | 'div' | 'dt';
+  index?: number;
+  total?: number;
+  tone?: 'mute' | 'fg' | 'structure';
+  class?: string;
+}
+
+const { as: Tag = 'span', index, total, tone = 'mute', class: className } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Tag class:list={['label', `label--${tone}`, className]}>
+  {index !== undefined && (
+    <span class="label__index">
+      {pad(index)}
+      {total !== undefined && <span class="label__total"> / {pad(total)}</span>}
+    </span>
+  )}
+  {index !== undefined && ' '}
+  <slot />
+</Tag>
+
+<style>
+  @layer components {
+    .label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-3);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: var(--fw-medium);
+      line-height: var(--lh-label);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .label--mute {
+      color: var(--c-fg-mute);
+    }
+
+    .label--fg {
+      color: var(--c-fg);
+    }
+
+    .label--structure {
+      color: var(--c-structure);
+    }
+
+    .label__index {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      color: var(--c-structure);
+    }
+
+    /* Blueprint tick */
+    .label__index::before {
+      content: '';
+      width: 10px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    .label__total {
+      color: var(--c-fg-mute);
+    }
+  }
+</style>

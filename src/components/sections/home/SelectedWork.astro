@@ -1,0 +1,185 @@
+---
+/**
+ * Selected work (docs/02 §3). The page's one sticky moment (signature #2, A-32: CSS only here; the
+ * dim/scale enhancement arrives in Phase 7).
+ *
+ * - ≥ md: cards stick at --stack-top + i × --stack-peek (TC6) so their edges peek like a stack.
+ *   No ancestor of a card may set overflow (other than visible) or transform (R4).
+ * - < md: a plain list (sticky stacking on phones hides content and fights the URL bar).
+ * - Production (P2-WORK): pending projects are not built; a neutral "coming soon" state is shown instead.
+ * - R4 (2026-12-08): three confirmed projects (src/data/projects.ts), none pending.
+ * - Scroll transitions (2026-12-09, module work-stack): as the next card rises over a stuck card, the
+ *   covered card fades and shrinks slightly (--p 0 → 1), so one project is presented at a time.
+ *   ≥ 900px with full motion only; without JS or with reduced motion the plain stack remains.
+ */
+import { getFeaturedProjects, projects as allProjects } from '@data/projects';
+import { showUnpublished } from '@utils/build';
+import Container from '@components/ui/Container.astro';
+import Draft from '@components/ui/Draft.astro';
+import Label from '@components/ui/Label.astro';
+import ProjectCard from '@components/blocks/ProjectCard.astro';
+
+const projects = getFeaturedProjects(showUnpublished);
+const pendingShown = projects.filter((p) => p.publication === 'pending').length;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+  <Container>
+    <header class="work__head">
+      <Label index={3} total={10}>
+        Selected work
+      </Label>
+      <div class="work__head-row">
+        <h2 class="work__title t-display" id="work-title">
+          Selected <em>work</em>
+        </h2>
+        {projects.length > 0 && (
+          <p class="work__count">
+            <span class="t-num">{pad(projects.length)}</span> projects
+          </p>
+        )}
+      </div>
+      {pendingShown > 0 && (
+        <p class="work__notice">
+          Preview build: {pendingShown} of {allProjects.length} projects are shown with permission pending and
+          placeholder content. The public build hides them.
+        </p>
+      )}
+    </header>
+
+    {projects.length > 0 ? (
+      <ol class="work__list" role="list" data-module="work-stack">
+        {projects.map((project, i) => (
+          <li class="work__item" style={`--i:${i}`}>
+            <ProjectCard project={project} index={i + 1} total={projects.length} />
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <div class="work__soon">
+        <p class="t-label">In preparation</p>
+        <p class="work__soon-title">
+          <Draft>Selected work is coming soon.</Draft>
+        </p>
+        <p class="work__soon-body">
+          <Draft>Case studies are being prepared and will be published with each client’s permission.</Draft>
+        </p>
+      </div>
+    )}
+  </Container>
+</section>
+
+<style>
+  @layer components {
+    .work {
+      padding-block: var(--space-section);
+      border-top: 1px solid var(--c-rule);
+      scroll-margin-top: var(--stack-top);
+    }
+
+    .work__head {
+      display: grid;
+      gap: var(--sp-5);
+      margin-bottom: var(--space-block);
+    }
+
+    .work__head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--sp-4);
+    }
+
+    .work__title {
+      margin: 0;
+    }
+
+    .work__count {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      color: var(--c-fg-mute);
+    }
+
+    .work__notice {
+      max-width: 48em;
+      margin: 0;
+      padding: var(--sp-3) var(--sp-4);
+      border: 1px dashed var(--c-structure);
+      border-radius: var(--r-sm);
+      color: var(--c-structure);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+    }
+
+    .work__list {
+      display: grid;
+      gap: var(--sp-6);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    @media (width >= 900px) {
+      /* Scroll distance between cards so each one settles before the next arrives. */
+      .work__list {
+        gap: var(--sp-10);
+      }
+
+      .work__item {
+        position: sticky;
+        top: calc(var(--stack-top) + var(--i, 0) * var(--stack-peek));
+      }
+
+      /* Covered card: holds while the next one rises, then fades out and settles back by up to 5%.
+         Transform and opacity only, on the card (never on the sticky item or its ancestors). */
+      .work__list[data-stack] :global(.card) {
+        --p: 0;
+        opacity: clamp(0, calc(1.5 - var(--p) * 1.6), 1);
+        scale: calc(1 - var(--p) * 0.05);
+        transform-origin: 50% 0;
+        will-change: opacity, scale;
+      }
+
+      /* A focused link always shows its card. */
+      .work__list[data-stack] :global(.card:focus-within) {
+        opacity: 1;
+      }
+    }
+
+    .work__soon {
+      display: grid;
+      gap: var(--sp-4);
+      padding: var(--sp-8) var(--sp-6);
+      border: 1px dashed var(--c-structure);
+      border-radius: var(--r-lg);
+      text-align: center;
+      justify-items: center;
+    }
+
+    .work__soon .t-label {
+      margin: 0;
+      color: var(--c-structure);
+    }
+
+    .work__soon-title {
+      margin: 0;
+      font-size: var(--text-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tr-display);
+      line-height: var(--lh-heading);
+    }
+
+    .work__soon-body {
+      max-width: 32em;
+      margin: 0;
+      color: var(--c-fg-mute);
+    }
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+/**
+ * Placeholder artwork frame: hatched, labelled, never a real picture (Phase 0: never invent assets).
+ * Used until Kelan supplies images. `ratio` sets the aspect ratio; `shape="arch"` rounds the top.
+ */
+interface Props {
+  label: string;
+  ratio?: string;
+  shape?: 'rect' | 'arch';
+  class?: string;
+  decorative?: boolean;
+}
+
+const { label, ratio = '16 / 10', shape = 'rect', class: className, decorative = false } = Astro.props;
+---
+
+<div
+  class:list={['placeholder', `placeholder--${shape}`, className]}
+  style={`--ratio:${ratio}`}
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : `Placeholder: ${label}`}
+  aria-hidden={decorative ? 'true' : undefined}
+>
+  <span class="placeholder__label" aria-hidden="true">
+    {label}
+  </span>
+</div>
+
+<style>
+  @layer components {
+    .placeholder {
+      display: grid;
+      place-items: center;
+      aspect-ratio: var(--ratio);
+      border: 1px dashed var(--c-rule-2);
+      border-radius: var(--r-md);
+      background:
+        repeating-linear-gradient(135deg, transparent 0 11px, var(--c-rule) 11px 12px),
+        color-mix(in srgb, var(--c-bg) 70%, transparent);
+    }
+
+    .placeholder--arch {
+      border-radius: 999px 999px var(--r-sm) var(--r-sm);
+    }
+
+    .placeholder__label {
+      max-width: 80%;
+      padding: var(--sp-1) var(--sp-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--c-fg-mute);
+    }
+  }
+</style>

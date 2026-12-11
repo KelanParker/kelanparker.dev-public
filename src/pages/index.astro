@@ -1,0 +1,35 @@
+---
+/**
+ * Homepage (docs/02). Composes the section components in story order; no logic here.
+ * Phase 2: static, no JS animation. Draft copy is marked (<Draft>), facts are [bracketed].
+ * R1 (rebuild): the hero follows the reference layout and carries its own logo, navigation and menu
+ * button; the fixed site header appears only once the hero has been scrolled past (header="after-hero").
+ */
+import PageLayout from '@layouts/PageLayout.astro';
+import Hero from '@components/sections/home/Hero.astro';
+import Statement from '@components/sections/home/Statement.astro';
+import SelectedWork from '@components/sections/home/SelectedWork.astro';
+import Capabilities from '@components/sections/home/Capabilities.astro';
+import UnderTheHood from '@components/sections/home/UnderTheHood.astro';
+import Process from '@components/sections/home/Process.astro';
+import About from '@components/sections/home/About.astro';
+import Experience from '@components/sections/home/Experience.astro';
+import Faq from '@components/sections/home/Faq.astro';
+import ClosingCta from '@components/sections/home/ClosingCta.astro';
+---
+
+<PageLayout title="Kelan Parker" header="after-hero">
+  <Fragment slot="head">
+    <link rel="preload" href="/fonts/big-shoulders-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+  </Fragment>
+  <Hero />
+  <Statement />
+  <SelectedWork />
+  <Capabilities />
+  <UnderTheHood />
+  <Process />
+  <About />
+  <Experience />
+  <Faq />
+  <ClosingCta />
+</PageLayout>

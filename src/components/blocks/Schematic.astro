@@ -1,0 +1,176 @@
+---
+/**
+ * Blueprint line schematics for the service previews (docs/02 §4, A-40 content). Placeholder artwork:
+ * structural drawings of what each service produces, labelled as placeholders until real images exist.
+ * No numbers or metrics are drawn (nothing to fabricate).
+ */
+import type { Schematic } from '@data/services';
+
+interface Props {
+  kind: Schematic;
+  class?: string;
+}
+
+const { kind, class: className } = Astro.props;
+---
+
+<svg class:list={['schematic', className]} viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+  {kind === 'site' && (
+    <g>
+      <rect x="20" y="20" width="360" height="260" rx="10" class="s" />
+      <line x1="20" y1="46" x2="380" y2="46" class="s" />
+      <circle cx="36" cy="33" r="4" class="s" />
+      <circle cx="50" cy="33" r="4" class="s" />
+      <circle cx="64" cy="33" r="4" class="s" />
+      <rect x="40" y="66" width="170" height="16" rx="3" class="s f" />
+      <rect x="40" y="90" width="130" height="7" rx="2" class="s l" />
+      <rect x="40" y="103" width="150" height="7" rx="2" class="s l" />
+      <rect x="40" y="122" width="64" height="20" rx="10" class="s a" />
+      <rect x="236" y="62" width="124" height="88" rx="6" class="s f" />
+      <line x1="40" y1="168" x2="360" y2="168" class="s d" />
+      <rect x="40" y="182" width="96" height="78" rx="6" class="s" />
+      <rect x="152" y="182" width="96" height="78" rx="6" class="s" />
+      <rect x="264" y="182" width="96" height="78" rx="6" class="s" />
+    </g>
+  )}
+  {kind === 'app' && (
+    <g>
+      <rect x="20" y="20" width="360" height="260" rx="10" class="s" />
+      <rect x="20" y="20" width="84" height="260" rx="10" class="s f" />
+      <rect x="36" y="42" width="52" height="8" rx="2" class="s l" />
+      <rect x="36" y="64" width="44" height="8" rx="2" class="s l" />
+      <rect x="36" y="80" width="48" height="8" rx="2" class="s l" />
+      <rect x="36" y="96" width="40" height="8" rx="2" class="s l" />
+      <line x1="104" y1="56" x2="380" y2="56" class="s" />
+      <rect x="124" y="32" width="120" height="10" rx="2" class="s l" />
+      <rect x="310" y="30" width="54" height="16" rx="8" class="s a" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <g>
+          <line x1="124" y1={92 + i * 34} x2="360" y2={92 + i * 34} class="s l" />
+          <rect x="124" y={74 + i * 34} width="90" height="8" rx="2" class="s l" />
+          <rect x="240" y={74 + i * 34} width="50" height="8" rx="2" class="s l" />
+          <rect x="320" y={72 + i * 34} width="40" height="12" rx="6" class="s" />
+        </g>
+      ))}
+    </g>
+  )}
+  {kind === 'design' && (
+    <g>
+      <rect x="20" y="20" width="360" height="260" rx="10" class="s" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect x={40 + i * 55} y="36" width="45" height="228" class="g" />
+      ))}
+      <text x="44" y="104" class="t big">
+        Aa
+      </text>
+      <rect x="150" y="66" width="96" height="28" rx="14" class="s a" />
+      <rect x="150" y="104" width="96" height="28" rx="14" class="s" />
+      <rect x="268" y="70" width="40" height="20" rx="10" class="s f" />
+      <circle cx="298" cy="80" r="7" class="s" />
+      <rect x="44" y="160" width="138" height="84" rx="8" class="s" />
+      <rect x="58" y="176" width="70" height="8" rx="2" class="s l" />
+      <rect x="58" y="192" width="100" height="6" rx="2" class="s l" />
+      <rect x="200" y="160" width="138" height="84" rx="8" class="s f" />
+      <line x1="182" y1="200" x2="200" y2="200" class="s d" />
+      <line x1="182" y1="194" x2="182" y2="206" class="s" />
+      <line x1="200" y1="194" x2="200" y2="206" class="s" />
+    </g>
+  )}
+  {kind === 'store' && (
+    <g>
+      <rect x="20" y="20" width="360" height="260" rx="10" class="s" />
+      <line x1="20" y1="54" x2="380" y2="54" class="s" />
+      <rect x="36" y="32" width="70" height="10" rx="2" class="s l" />
+      <circle cx="356" cy="37" r="9" class="s" />
+      <circle cx="364" cy="30" r="5" class="s a" />
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect x={40 + i * 112} y="72" width="96" height="104" rx="6" class="s f" />
+          <rect x={40 + i * 112} y="186" width="70" height="8" rx="2" class="s l" />
+          <rect x={40 + i * 112} y="200" width="36" height="8" rx="2" class="s l" />
+        </g>
+      ))}
+      <rect x="40" y="232" width="320" height="30" rx="15" class="s a" />
+    </g>
+  )}
+  {kind === 'care' && (
+    <g>
+      <rect x="20" y="20" width="360" height="260" rx="10" class="s" />
+      <line x1="120" y1="40" x2="120" y2="196" class="s d" />
+      {[
+        [40, 70, 120],
+        [60, 90, 70],
+        [80, 110, 150],
+        [100, 130, 60],
+        [120, 150, 110],
+        [100, 170, 90],
+      ].map(([x, y, w]) => (
+        <g>
+          <rect x="36" y={y - 6} width="52" height="8" rx="2" class="s l" />
+          <rect x={x + 60} y={y - 8} width={w} height="12" rx="3" class="s f" />
+        </g>
+      ))}
+      {[0, 1, 2].map((i) => (
+        <g>
+          <rect x={40 + i * 112} y="214" width="96" height="46" rx="6" class="s" />
+          <path d={`M${56 + i * 112} 237l7 7 13-15`} class="s a-stroke" />
+          <rect x={86 + i * 112} y="232" width="38" height="8" rx="2" class="s l" />
+        </g>
+      ))}
+    </g>
+  )}
+</svg>
+
+<style>
+  @layer components {
+    .schematic {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .schematic .s {
+      fill: none;
+      stroke: var(--c-structure);
+      stroke-width: 1.25;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .schematic .f {
+      fill: var(--c-structure-soft);
+    }
+
+    .schematic .l {
+      stroke-opacity: 0.5;
+    }
+
+    .schematic .d {
+      stroke-dasharray: 4 4;
+    }
+
+    .schematic .a {
+      fill: var(--c-accent);
+      stroke: var(--c-accent);
+    }
+
+    .schematic .a-stroke {
+      stroke: var(--c-accent);
+      stroke-width: 2;
+    }
+
+    .schematic .g {
+      fill: var(--c-structure-soft);
+      opacity: 0.5;
+    }
+
+    .schematic .t {
+      fill: var(--c-structure);
+      font-family: var(--font-serif);
+      font-style: italic;
+    }
+
+    .schematic .big {
+      font-size: 56px;
+    }
+  }
+</style>

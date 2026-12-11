@@ -1,0 +1,339 @@
+---
+/**
+ * Under the hood (docs/02 §5; dark Ink band approved 2026-12-07; refined 2026-12-09). Editorial, not a
+ * dashboard: a large statement on the left, a Blueprint "build sheet" on the right.
+ *
+ * Every row is TRUE OF THIS SITE TODAY, checked against the source on 2026-12-09:
+ * - Framework: package.json (astro ^7), astro.config `output: 'static'`.
+ * - Languages: all client scripts are TypeScript (no .js in src), tsconfig extends astro strict.
+ * - Architecture: components in src/components; behaviour in src/scripts/modules, lazy-loaded per
+ *   [data-module] by scripts/core/registry.ts.
+ * - Accessibility: skip link (BaseLayout), :focus-visible rings, reduced motion (data-motion pre-paint
+ *   script + prefers-reduced-motion), axe checks in tests.
+ * - Performance: AVIF + WebP srcsets, lazy below the fold; no UI framework dependency (package.json).
+ * - Quality: Playwright suite in four browser setups; `npm run verify` (types, lint, format, build).
+ * Not shown, because nothing in the repository proves it yet: hosting/deployment and any measured
+ * scores. They are added only once they exist (scores with a date). tests/build.spec.ts guards rows 1 and 5.
+ *
+ * Interaction: hover-capable pointers get a quiet row highlight (tint + Blueprint tick, opacity and
+ * transform only, no layout shift). The rows are static facts, so they are not tab stops.
+ */
+import { site } from '@data/site';
+import Container from '@components/ui/Container.astro';
+import Label from '@components/ui/Label.astro';
+
+const facts = [
+  { label: 'Framework', parts: ['Astro 7', 'Static HTML output'] },
+  { label: 'Languages', parts: ['TypeScript (strict)', 'HTML', 'CSS'] },
+  { label: 'Architecture', parts: ['Reusable components', 'Per-section scripts'] },
+  { label: 'Accessibility', parts: ['Keyboard navigation', 'Reduced motion'] },
+  { label: 'Performance', parts: ['AVIF + WebP images', 'No UI framework'] },
+  { label: 'Quality', parts: ['Tests in 3 browsers', 'Verified builds'] },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="hood" data-theme="ink" aria-labelledby="hood-title">
+  <Container class="hood__inner">
+    <div class="hood__lead">
+      <Label index={5} total={10}>
+        Under the hood
+      </Label>
+      <h2 class="hood__title" id="hood-title">
+        This site is a working <em>sample</em> of how I build.
+      </h2>
+      <p class="hood__body">
+        Everything on this sheet is true of the page you’re reading. Scores appear only once they’ve been measured, with
+        a date.
+      </p>
+    </div>
+
+    <figure class="hood__sheet">
+      <figcaption class="hood__sheet-head">
+        <span>Sheet KP-05</span>
+        <span>Build facts</span>
+      </figcaption>
+      <dl class="hood__facts">
+        {facts.map((f, i) => (
+          <div class="hood__fact">
+            <dt>
+              <span class="hood__fact-num" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <span class="hood__fact-label">{f.label}</span>
+            </dt>
+            <dd>
+              {f.parts.map((p, k) => (
+                <>
+                  {k > 0 && (
+                    <>
+                      {' '}
+                      <span class="hood__sep">
+                        <span aria-hidden="true">·</span>
+                        <span class="sr-only">,</span>
+                      </span>{' '}
+                    </>
+                  )}
+                  <span class="hood__part">{p}</span>
+                </>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="hood__sheet-foot">
+        <span>Facts only · no invented numbers</span>
+        <span>{site.name}</span>
+      </p>
+    </figure>
+  </Container>
+</section>
+
+<style>
+  @layer components {
+    .hood {
+      --hood-line: rgb(141 160 255 / 0.2);
+      --hood-frame: rgb(141 160 255 / 0.5);
+
+      padding-block: var(--space-section);
+      background: var(--c-bg);
+      color: var(--c-fg);
+    }
+
+    .hood :global(.hood__inner) {
+      display: grid;
+      gap: var(--space-block);
+    }
+
+    .hood__lead {
+      display: grid;
+      align-content: start;
+      gap: var(--sp-6);
+    }
+
+    .hood__title {
+      max-width: 9.5em;
+      margin: 0;
+      font-size: clamp(2.75rem, 1.4rem + 4.6vw, 6.25rem);
+      font-weight: var(--fw-semibold);
+      line-height: 0.95;
+      letter-spacing: var(--tr-display);
+      text-wrap: balance;
+    }
+
+    .hood__body {
+      max-width: 27em;
+      margin: 0;
+      color: var(--c-fg-mute);
+      font-size: var(--text-lg);
+      line-height: var(--lh-lede);
+      letter-spacing: var(--tr-lede);
+    }
+
+    /* ── The sheet: a framed Blueprint drawing with a minor/major grid ─── */
+    .hood__sheet {
+      width: 100%;
+      margin: 0;
+      padding: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);
+      border: 1px solid var(--hood-frame);
+      border-radius: var(--r-sm);
+      background-color: rgb(17 19 24);
+      background-image:
+        linear-gradient(to right, rgb(141 160 255 / 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(141 160 255 / 0.1) 1px, transparent 1px),
+        linear-gradient(to right, rgb(141 160 255 / 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(141 160 255 / 0.045) 1px, transparent 1px);
+      background-size:
+        96px 96px,
+        96px 96px,
+        24px 24px,
+        24px 24px;
+      background-position: -1px -1px;
+    }
+
+    .hood__sheet-head,
+    .hood__sheet-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      margin: 0;
+      color: var(--c-structure);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+    }
+
+    .hood__sheet-head {
+      padding-bottom: var(--sp-3);
+      border-bottom: 1px solid var(--hood-frame);
+    }
+
+    .hood__sheet-foot {
+      flex-wrap: wrap;
+      row-gap: var(--sp-1);
+      padding-top: var(--sp-4);
+      color: rgb(141 160 255 / 0.8);
+    }
+
+    .hood__sheet-foot span {
+      white-space: nowrap;
+    }
+
+    .hood__facts {
+      margin: 0;
+    }
+
+    .hood__fact {
+      position: relative;
+      display: grid;
+      row-gap: 4px;
+      align-items: baseline;
+      padding-block: 0.8rem;
+      border-bottom: 1px solid var(--hood-line);
+    }
+
+    .hood__fact dt {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .hood__fact-num,
+    .hood__fact-label {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+    }
+
+    .hood__fact-num {
+      flex: none;
+      width: 2.25rem;
+      color: var(--c-structure);
+    }
+
+    .hood__fact-label {
+      color: var(--c-fg-mute);
+      transition: color 0.25s var(--ease-out);
+    }
+
+    .hood__fact dd {
+      margin: 0 0 0 2.25rem;
+      font-size: var(--text-base);
+      line-height: 1.4;
+    }
+
+    .hood__part {
+      white-space: nowrap;
+    }
+
+    .hood__sep {
+      margin-inline: 0.2em;
+      color: var(--c-structure);
+    }
+
+    /* Hover (pointer devices only): a faint Blueprint tint and a tick at the left edge. Both sit outside
+       the row's box flow (pseudo-elements, opacity/transform), so nothing moves. */
+    .hood__fact::before,
+    .hood__fact::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition:
+        opacity 0.25s var(--ease-out),
+        scale 0.3s var(--ease-out);
+    }
+
+    .hood__fact::before {
+      inset: 0 -0.75rem;
+      z-index: -1;
+      border-radius: 4px;
+      background: rgb(141 160 255 / 0.08);
+    }
+
+    .hood__fact::after {
+      top: 0.55rem;
+      bottom: 0.55rem;
+      left: -0.75rem;
+      width: 2px;
+      background: var(--c-structure);
+      scale: 1 0.4;
+    }
+
+    .hood__facts {
+      position: relative;
+      isolation: isolate;
+    }
+
+    @media (hover: hover) {
+      .hood__fact:hover {
+        &::before,
+        &::after {
+          opacity: 1;
+          scale: 1;
+        }
+
+        & .hood__fact-label {
+          color: var(--c-structure);
+        }
+      }
+    }
+
+    /* < 600px: one value per line, so no separator is left hanging at a line end. */
+    @media (width < 600px) {
+      .hood__fact dd {
+        display: grid;
+        gap: 2px;
+      }
+
+      .hood__sep {
+        display: none;
+      }
+    }
+
+    /* ≥ 600px: label and value share a line. */
+    @media (width >= 600px) {
+      .hood__fact {
+        grid-template-columns: 11.75rem minmax(0, 1fr);
+        column-gap: var(--sp-3);
+      }
+
+      .hood__fact dd {
+        margin-left: 0;
+      }
+    }
+
+    /* ≥ 1100px: statement left, sheet right, centred on each other. */
+    @media (width >= 1100px) {
+      .hood :global(.hood__inner) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--gutter);
+        align-items: center;
+      }
+
+      .hood__lead {
+        grid-column: 1 / 7;
+      }
+
+      .hood__sheet {
+        grid-column: 7 / 13;
+        justify-self: end;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hood__fact::before,
+      .hood__fact::after,
+      .hood__fact-label {
+        transition: none;
+      }
+    }
+
+    :global(html[data-motion='reduce']) .hood__fact::before,
+    :global(html[data-motion='reduce']) .hood__fact::after,
+    :global(html[data-motion='reduce']) .hood__fact-label {
+      transition: none;
+    }
+  }
+</style>

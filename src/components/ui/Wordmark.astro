@@ -1,0 +1,59 @@
+---
+/**
+ * Text wordmark (D13 approved): "Kelan Parker" set in Geist as live text. No logo file.
+ * size="base" for the header; size="mega" for the footer signature (A-82, animated in Phase 7,
+ * transform-only per TC3). The mega size is capped by --text-mega and otherwise fits the width of
+ * its container (container query units), so it never overflows on narrow screens.
+ */
+import { site } from '@data/site';
+
+interface Props {
+  size?: 'base' | 'mega';
+  href?: string;
+  as?: 'span' | 'p' | 'div';
+  class?: string;
+}
+
+const { size = 'base', href, as = 'span', class: className } = Astro.props;
+const Tag = href ? 'a' : as;
+---
+
+<Tag class:list={['wordmark', `wordmark--${size}`, className]} href={href}>
+  {size === 'mega' ? <span class="wordmark__fit">{site.name}</span> : site.name}
+</Tag>
+
+<style>
+  @layer components {
+    .wordmark {
+      display: inline-block;
+      font-family: var(--font-sans);
+      color: var(--c-fg);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .wordmark--base {
+      font-size: var(--text-base);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tr-heading);
+      line-height: 1;
+    }
+
+    .wordmark--mega {
+      display: block;
+      container-type: inline-size;
+    }
+
+    .wordmark__fit {
+      /* Rendered width of "Kelan Parker" in Geist 700 at --tr-mega, in em (measured in Phase 1). */
+      --wordmark-em: 5.44;
+
+      display: block;
+      font-size: min(var(--text-mega), 100cqi / var(--wordmark-em));
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--tr-mega);
+      line-height: var(--lh-mega);
+      padding-block: 0.04em 0.08em;
+    }
+  }
+</style>

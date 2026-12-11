@@ -1,0 +1,113 @@
+---
+/**
+ * Screenshot in a minimal browser frame (case studies). AVIF/WebP via <picture>, explicit dimensions
+ * (no layout shift), lazy unless `eager`. The frame's address line (host + optional path) is decorative.
+ * `dark`: a dark frame for dark sites on a dark stage.
+ */
+import type { Shot } from '@data/projects';
+
+interface Props {
+  shot: Shot;
+  host: string;
+  path?: string;
+  dark?: boolean;
+  sizes: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { shot, host, path = '', dark = false, sizes, eager = false, class: className } = Astro.props;
+const srcset = (ext: 'avif' | 'webp') => shot.widths.map((w) => `${shot.base}-${w}.${ext} ${w}w`).join(', ');
+---
+
+<div class:list={['shot', { 'shot--dark': dark }, className]}>
+  <div class="shot__chrome" aria-hidden="true">
+    <span class="shot__dots">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span class="shot__url">
+      {host}
+      {path}
+    </span>
+  </div>
+  <picture>
+    <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+    <source type="image/webp" srcset={srcset('webp')} sizes={sizes} />
+    <img
+      src={`${shot.base}-${shot.widths[0]}.webp`}
+      alt={shot.alt}
+      width={shot.width}
+      height={shot.height}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+    />
+  </picture>
+</div>
+
+<style>
+  @layer components {
+    .shot {
+      border-radius: 12px;
+      background: #fff;
+      box-shadow:
+        0 0 0 1px rgb(17 19 24 / 0.06),
+        0 24px 48px -24px rgb(17 19 24 / 0.4);
+      overflow: hidden;
+    }
+
+    .shot--dark {
+      background: #0d0e11;
+      box-shadow:
+        0 0 0 1px rgb(255 255 255 / 0.08),
+        0 24px 48px -24px rgb(0 0 0 / 0.6);
+    }
+
+    .shot--dark .shot__chrome {
+      border-bottom-color: rgb(255 255 255 / 0.08);
+      color: #9a9ea8;
+    }
+
+    .shot--dark .shot__dots i {
+      background: rgb(255 255 255 / 0.18);
+    }
+
+    .shot__chrome {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 28px;
+      padding: 0 12px;
+      border-bottom: 1px solid rgb(17 19 24 / 0.08);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #5d616b;
+    }
+
+    .shot__dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .shot__dots i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgb(17 19 24 / 0.16);
+    }
+
+    .shot__url {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+</style>

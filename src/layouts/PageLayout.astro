@@ -1,0 +1,93 @@
+---
+/**
+ * PageLayout (docs/05 §2): Header + <main id="main"> + Footer.
+ * chrome="site" (default): the real Phase 2 header (with mobile menu) and footer.
+ * chrome="stub": the minimal Phase 1 header/footer used by the dev-only review pages (/styleguide,
+ * /concepts/*), which put their own content in the "header-end" slot.
+ * The fixed header height (--header-h) and the sticky offset (--stack-top) are in place (TC6).
+ * header="after-hero" (homepage): the hero carries the logo, panel navigation and menu button, as the
+ * reference does; the fixed site header stays hidden until the hero has been scrolled past (R3), so
+ * <main> gets no top padding. header={false}: no site header at all.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Container from '@components/ui/Container.astro';
+import Wordmark from '@components/ui/Wordmark.astro';
+import Header from '@components/blocks/Header.astro';
+import Footer from '@components/blocks/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  chrome?: 'site' | 'stub';
+  header?: boolean | 'after-hero';
+}
+
+const { title, description, noindex, chrome = 'site', header = true } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <slot name="head" slot="head" />
+  {!header ? null : chrome === 'site' ? (
+    <Header afterHero={header === 'after-hero' ? '.ahw' : undefined} />
+  ) : (
+    <header class="site-header" data-stub="phase-1">
+      <Container width="max" class="site-header__inner">
+        <Wordmark href="/" />
+        <slot name="header-end" />
+      </Container>
+    </header>
+  )}
+
+  <main id="main" class:list={['site-main', { 'site-main--no-header': header !== true }]} tabindex="-1">
+    <slot />
+  </main>
+
+  {chrome === 'site' ? (
+    <Footer />
+  ) : (
+    <footer class="site-footer" data-stub="phase-1">
+      <Container width="max" class="site-footer__inner">
+        <Wordmark />
+      </Container>
+    </footer>
+  )}
+</BaseLayout>
+
+<style>
+  @layer components {
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: var(--z-header);
+      height: var(--header-h);
+      background: var(--c-bg);
+      border-bottom: 1px solid var(--c-rule);
+    }
+
+    .site-header :global(.site-header__inner) {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-5);
+      height: 100%;
+    }
+
+    .site-main {
+      padding-top: var(--header-h);
+    }
+
+    .site-main--no-header {
+      padding-top: 0;
+    }
+
+    .site-main:focus {
+      outline: none;
+    }
+
+    .site-footer {
+      padding-block: var(--sp-7);
+      border-top: 1px solid var(--c-rule);
+    }
+  }
+</style>

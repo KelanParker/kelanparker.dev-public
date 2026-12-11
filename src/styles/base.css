@@ -1,0 +1,89 @@
+/* Element defaults. Below every class-based rule. */
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--c-bg);
+    color: var(--c-fg);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    /* Anchor jumps land below the fixed header (TC6). */
+    scroll-padding-top: var(--stack-top);
+  }
+
+  /* Set by the mobile menu while it is open. */
+  html.is-scroll-locked {
+    overflow: hidden;
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: var(--lh-body);
+    font-weight: var(--fw-regular);
+    font-optical-sizing: auto;
+    font-kerning: normal;
+    background: var(--c-bg);
+    color: var(--c-fg);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: var(--fw-semibold);
+    line-height: var(--lh-heading);
+    letter-spacing: var(--tr-heading);
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  /* Headings stay in one voice: an <em> inside a heading keeps the heading's family, weight and style
+     (the serif-italic accent was retired in the typography refinement, 2026-12-09). */
+  :is(h1, h2, h3, h4, .t-mega, .t-display, .t-heading) em {
+    font-family: inherit;
+    font-style: normal;
+    font-weight: inherit;
+    letter-spacing: inherit;
+  }
+
+  a {
+    color: var(--c-link);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--c-rule);
+  }
+
+  ::selection {
+    background: var(--c-ember);
+    color: var(--c-ink);
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--c-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  [hidden] {
+    display: none !important; /* the one sanctioned !important: [hidden] must always hide */
+  }
+}

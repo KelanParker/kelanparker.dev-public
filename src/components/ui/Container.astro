@@ -1,0 +1,15 @@
+---
+/** Container (docs/03 §4): wide (default, 1360px) · max (1680px) · text (760px) · full. */
+interface Props {
+  as?: 'div' | 'section' | 'header' | 'footer' | 'nav' | 'article';
+  width?: 'wide' | 'max' | 'text' | 'full';
+  class?: string;
+  id?: string;
+}
+
+const { as: Tag = 'div', width = 'wide', class: className, id } = Astro.props;
+---
+
+<Tag id={id} class:list={['container', width !== 'wide' && `container--${width}`, className]}>
+  <slot />
+</Tag>

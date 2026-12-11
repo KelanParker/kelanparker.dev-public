@@ -1,0 +1,333 @@
+---
+/**
+ * The art-directed picture for one service (2026-12-09 rebuild; reference: ashishtewari.in/services/, whose
+ * visuals are tinted portrait stages holding a phone and a page of the same project).
+ *
+ * A tinted stage holding genuine captures of one case-study project (data/services.ts `stage`):
+ * - phone: a real mobile capture in a phone frame, beside a narrow page column;
+ * - card: a wide page column with one real detail of the same app floating over it;
+ * - facts: no captures, an ink stage with facts already published in the case studies.
+ * A column stacks whole captures at its own width (no side cropping) and runs off the bottom of the stage.
+ *
+ * The stage fills whatever frame it is put in (3:4 dock, sticky frame, 1:1 phone frame, 3:4 thumbnail):
+ * every position is a percentage and every radius/size a container unit, so it scales as one picture.
+ * `decorative` empties every alt (used where the same picture is announced elsewhere or is a thumbnail).
+ */
+import type { ServiceStage, StageImage } from '@data/services';
+
+interface Props {
+  stage: ServiceStage;
+  /** Rendered width of the stage in vw: at ≥ 900px and below. Used to size the images' `sizes`. */
+  vw: { wide: number; narrow: number };
+  eager?: boolean;
+  decorative?: boolean;
+  class?: string;
+}
+
+const { stage, vw, eager = false, decorative = false, class: className } = Astro.props;
+
+const srcset = (s: StageImage, ext: 'avif' | 'webp') => s.widths.map((w) => `${s.base}-${w}.${ext} ${w}w`).join(', ');
+const sizes = (share: number) =>
+  `(min-width: 900px) ${Math.ceil(vw.wide * share)}vw, ${Math.ceil(vw.narrow * share)}vw`;
+const layout = stage.phone ? 'phone' : stage.card ? 'card' : 'facts';
+const columnShare = layout === 'phone' ? 0.52 : 0.82;
+const cardShape = stage.card && stage.card.width / stage.card.height > 1.3 ? 'wide' : 'tall';
+const alt = (s: StageImage) => (decorative ? '' : s.alt);
+const loading = eager ? 'eager' : 'lazy';
+---
+
+<div class:list={['stage', `stage--${stage.tone}`, `stage--${layout}`, className]}>
+  {stage.column.length > 0 && (
+    <div class="stage__col">
+      {stage.column.map((s) => (
+        <picture>
+          <source type="image/avif" srcset={srcset(s, 'avif')} sizes={sizes(columnShare)} />
+          <source type="image/webp" srcset={srcset(s, 'webp')} sizes={sizes(columnShare)} />
+          <img
+            src={`${s.base}-${s.widths[0]}.webp`}
+            alt={alt(s)}
+            width={s.width}
+            height={s.height}
+            loading={loading}
+            decoding="async"
+          />
+        </picture>
+      ))}
+    </div>
+  )}
+  {stage.phone && (
+    <div class="stage__phone">
+      <picture>
+        <source type="image/avif" srcset={srcset(stage.phone, 'avif')} sizes={sizes(0.4)} />
+        <source type="image/webp" srcset={srcset(stage.phone, 'webp')} sizes={sizes(0.4)} />
+        <img
+          src={`${stage.phone.base}-${stage.phone.widths[0]}.webp`}
+          alt={alt(stage.phone)}
+          width={stage.phone.width}
+          height={stage.phone.height}
+          loading={loading}
+          decoding="async"
+        />
+      </picture>
+    </div>
+  )}
+  {stage.card && (
+    <div class:list={['stage__card', `stage__card--${cardShape}`]}>
+      <picture>
+        <source type="image/avif" srcset={srcset(stage.card, 'avif')} sizes={sizes(0.6)} />
+        <source type="image/webp" srcset={srcset(stage.card, 'webp')} sizes={sizes(0.6)} />
+        <img
+          src={`${stage.card.base}-${stage.card.widths[0]}.webp`}
+          alt={alt(stage.card)}
+          width={stage.card.width}
+          height={stage.card.height}
+          loading={loading}
+          decoding="async"
+        />
+      </picture>
+    </div>
+  )}
+  {stage.facts && (
+    <div class="stage__facts">
+      <p class="stage__facts-title">{stage.facts.title}</p>
+      {stage.facts.lead && (
+        <p class="stage__lead">
+          <span class="stage__lead-value">{stage.facts.lead.value}</span>
+          <span class="stage__lead-label">{stage.facts.lead.label}</span>
+          <span class="stage__lead-project">{stage.facts.lead.project}</span>
+        </p>
+      )}
+      <dl class="stage__rows">
+        {stage.facts.rows.map((r) => (
+          <div>
+            <dt>{r.project}</dt>
+            <dd>{r.fact}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )}
+</div>
+
+<style>
+  @layer components {
+    .stage {
+      --stage-bg: #e8c3b6;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      container-type: size;
+      background: var(--stage-bg);
+    }
+
+    .stage--rose {
+      --stage-bg: #e6c0b2;
+    }
+    .stage--sky {
+      --stage-bg: #c4d5e9;
+    }
+    .stage--sand {
+      --stage-bg: #e4d3b6;
+    }
+    .stage--sage {
+      --stage-bg: #c5dac8;
+    }
+    .stage--ink {
+      --stage-bg: #15171c;
+    }
+
+    .stage img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* A page column: captures stacked like one long page, running off the bottom edge. */
+    .stage__col {
+      position: absolute;
+      top: 7%;
+      right: 7%;
+      left: 41%;
+      overflow: hidden;
+      border-radius: 2.4cqw 2.4cqw 0 0;
+      background: #fff;
+      box-shadow:
+        0 0 0 1px rgb(17 19 24 / 0.06),
+        0 3cqw 8cqw -2cqw rgb(17 19 24 / 0.28);
+    }
+
+    .stage--card .stage__col {
+      top: 8%;
+      right: 9%;
+      left: 9%;
+    }
+
+    .stage__col picture {
+      display: block;
+    }
+
+    /* A phone, sized so it fits a 1:1 frame as well as a 3:4 one. */
+    .stage__phone {
+      position: absolute;
+      top: 50%;
+      left: 7%;
+      z-index: 1;
+      width: min(39cqw, 36cqh);
+      padding: 1.1cqw;
+      border-radius: 6cqw;
+      background: #0c0d10;
+      box-shadow:
+        0 0 0 1px rgb(255 255 255 / 0.08) inset,
+        0 4cqw 10cqw -2cqw rgb(17 19 24 / 0.45);
+      translate: 0 -44%;
+    }
+
+    .stage__phone picture {
+      display: block;
+      overflow: hidden;
+      border-radius: 5cqw;
+    }
+
+    /* A detail of the app, floating over the page column. */
+    .stage__card {
+      position: absolute;
+      bottom: 15%;
+      left: 5%;
+      z-index: 1;
+      overflow: hidden;
+      border-radius: 2cqw;
+      background: #fff;
+      box-shadow:
+        0 0 0 1px rgb(17 19 24 / 0.08),
+        0 4cqw 12cqw -3cqw rgb(17 19 24 / 0.45);
+    }
+
+    .stage__card--wide {
+      width: 62%;
+    }
+
+    .stage__card--tall {
+      width: 44%;
+    }
+
+    /* Facts: type sized in container units, so it scales with the stage like the pictures do. */
+    .stage__facts {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 5cqw;
+      padding: 9cqw 8cqw 8cqw;
+      color: #f3f1ec;
+    }
+
+    .stage__facts-title {
+      margin: 0;
+      color: var(--c-ember-ink-dark);
+      font-family: var(--font-mono);
+      font-size: max(10px, 2.7cqw);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+    }
+
+    .stage__lead {
+      display: grid;
+      align-content: center;
+      gap: 2.4cqw;
+      margin: 0;
+    }
+
+    .stage__lead-value {
+      font-size: 34cqw;
+      font-weight: var(--fw-semibold);
+      line-height: 0.8;
+      letter-spacing: -0.065em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage__lead-label {
+      max-width: 16em;
+      font-size: max(12px, 4.6cqw);
+      font-weight: var(--fw-medium);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .stage__lead-project,
+    .stage__rows dt {
+      color: rgb(243 241 236 / 0.62);
+      font-family: var(--font-mono);
+      font-size: max(10px, 2.5cqw);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+    }
+
+    .stage__rows {
+      display: grid;
+      margin: 0;
+    }
+
+    .stage__rows div {
+      display: grid;
+      gap: 0.8cqw;
+      padding-block: 2.6cqw;
+      border-top: 1px solid rgb(255 255 255 / 0.14);
+    }
+
+    .stage__rows dd {
+      margin: 0;
+      font-size: max(12px, 3.4cqw);
+      line-height: 1.3;
+    }
+
+    /* No headline figure: the facts sit at the bottom, under the title, as they did below the figure. */
+    .stage__facts:not(:has(.stage__lead)) {
+      grid-template-rows: auto 1fr;
+    }
+
+    .stage__facts:not(:has(.stage__lead)) .stage__rows {
+      align-self: end;
+    }
+
+    /* Thumbnails: only the figure (or, without one, the title). */
+    @container (width < 220px) {
+      .stage__facts {
+        grid-template-rows: 1fr;
+        align-items: center;
+        padding: 0;
+      }
+
+      .stage__facts-title,
+      .stage__lead-label,
+      .stage__lead-project,
+      .stage__rows {
+        display: none;
+      }
+
+      .stage__lead {
+        justify-items: center;
+      }
+
+      .stage__facts:not(:has(.stage__lead)) {
+        grid-template-rows: 1fr;
+      }
+
+      .stage__facts:not(:has(.stage__lead)) .stage__facts-title {
+        display: block;
+        padding-inline: 10%;
+        color: #f3f1ec;
+        font-size: 9px;
+        line-height: 1.35;
+        text-align: center;
+      }
+    }
+
+    /* Short 1:1 frames: drop the rows before they crowd the figure. */
+    @container (height < 420px) and (width >= 220px) {
+      .stage__rows div:nth-child(n + 3) {
+        display: none;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,296 @@
+---
+/**
+ * Contact (rebuilt 2026-12-09, second pass; reference: ashishtewari.in `section.closing`).
+ * Two panels, 1.2fr | 1fr with a 12px gap (stacked below 900px):
+ * - Ink panel: Kelan's copy "Your next project starts with one short email." (accent words in Ember),
+ *   a field of rising staircase lines (our variant of the reference's stepped pattern: 1px white at 13%,
+ *   every fourth Ember, faded towards the top left, drawn in once when 40% visible), the "Write to me"
+ *   button and the availability line (site.ts, verified).
+ * - Ember panel: Kelan's portrait (public/images/contact/, encoded from kelan-portrait2.webp; data/about.ts),
+ *   framed as a window that bleeds off the bottom edge. Hovering or focusing the button eases it in.
+ * Email not set up yet (site.email empty, 2026-12-10): the button opens Kelan's LinkedIn (new tab, announced)
+ * and the line under the availability says the email is coming soon. Both switch to a mailto: action
+ * automatically once site.email is set. Motion: modules/contact.ts.
+ */
+import { contactPortrait } from '@data/about';
+import { site } from '@data/site';
+import { isSet } from '@utils/placeholder';
+import Button from '@components/ui/Button.astro';
+import Container from '@components/ui/Container.astro';
+
+const emailIsReal = isSet(site.email);
+const linkedin = site.socials.find((s) => s.label === 'LinkedIn');
+const photo = contactPortrait;
+const srcset = (ext: 'avif' | 'webp') =>
+  photo ? photo.widths.map((w) => `${photo.base}-${w}.${ext} ${w}w`).join(', ') : '';
+
+// Rising staircases: 10 units across, 7 up, repeated to the right edge; one line every 21 units.
+const lines: { d: string; accent: boolean }[] = [];
+for (let i = 0, y = 21; y < 340 + 364; i++, y += 21) {
+  let d = `M0 ${y}`;
+  for (let x = 0, yy = y; x < 520;) {
+    x += 10;
+    d += `H${x}`;
+    yy -= 7;
+    d += `V${yy}`;
+  }
+  lines.push({ d, accent: i % 4 === 3 });
+}
+---
+
+<section class="cta" id="contact" aria-labelledby="cta-title" data-module="reveal contact">
+  <Container class="cta__grid">
+    <div class="cta__panel" data-theme="ink" data-reveal>
+      <svg class="cta__pattern" viewBox="0 0 520 340" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <g fill="none" stroke-width="1">
+          {lines.map((l, i) => (
+            <path
+              d={l.d}
+              pathLength="1"
+              class:list={[l.accent && 'is-accent']}
+              style={`--i: ${i}`}
+              vector-effect="non-scaling-stroke"
+            />
+          ))}
+        </g>
+      </svg>
+
+      <p class="cta__label">
+        <span>10 / 10</span> <span>Contact</span>
+      </p>
+
+      <h2 class="cta__title" id="cta-title">
+        Your next project starts with <em>{emailIsReal ? 'one short email.' : 'one short message.'}</em>
+      </h2>
+
+      <div class="cta__row">
+        {emailIsReal ? (
+          <Button href={`mailto:${site.email}`} size="lg" class="cta__btn">
+            Write to me
+          </Button>
+        ) : linkedin ? (
+          <Button href={linkedin.href} external icon="arrow-up-right" size="lg" class="cta__btn">
+            Message me on LinkedIn
+          </Button>
+        ) : null}
+        <p class="cta__status">
+          <span class="cta__line">
+            <span class="cta__dot" aria-hidden="true"></span>
+            <strong>{site.availability}</strong>
+          </span>
+          <span class="cta__email" id="cta-email">
+            {emailIsReal ? site.email : 'Messages are open on LinkedIn.'}
+          </span>
+        </p>
+      </div>
+    </div>
+
+    {photo && (
+      <figure class="cta__photo" data-reveal style="--reveal-delay: 90ms">
+        <picture class="cta__frame">
+          <source type="image/avif" srcset={srcset('avif')} sizes="(min-width: 900px) 40vw, 92vw" />
+          <img
+            src={`${photo.base}-900.webp`}
+            srcset={srcset('webp')}
+            sizes="(min-width: 900px) 40vw, 92vw"
+            width={photo.width}
+            height={photo.height}
+            alt={photo.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </figure>
+    )}
+  </Container>
+</section>
+
+<style>
+  @layer components {
+    .cta {
+      padding-bottom: clamp(56px, 6vw, 86px);
+      scroll-margin-top: var(--stack-top);
+    }
+
+    .cta :global(.cta__grid) {
+      display: grid;
+      gap: 12px;
+    }
+
+    /* Ink panel (reference .cl-t). */
+    .cta__panel {
+      position: relative;
+      isolation: isolate;
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 40px;
+      min-height: clamp(380px, 60svh, 520px);
+      padding: clamp(24px, 3vw, 48px);
+      overflow: hidden;
+      border-radius: 20px;
+      background: var(--c-bg);
+      color: var(--c-fg);
+    }
+
+    .cta__pattern {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      z-index: -1;
+      width: 72%;
+      height: 70%;
+      pointer-events: none;
+      mask-image: linear-gradient(205deg, transparent 8%, #000 55%);
+    }
+
+    .cta__pattern path {
+      stroke: var(--c-paper);
+      stroke-opacity: 0.13;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+
+    .cta__pattern path.is-accent {
+      stroke: var(--c-ember);
+      stroke-opacity: 0.5;
+    }
+
+    .cta__pattern[data-draw='ready'] path {
+      stroke-dashoffset: 1;
+    }
+
+    .cta__pattern[data-draw='run'] path {
+      transition: stroke-dashoffset 1.6s cubic-bezier(0.45, 0, 0.2, 1) calc(150ms + var(--i) * 70ms);
+    }
+
+    .cta__label {
+      display: flex;
+      gap: 10px;
+      margin: 0;
+      color: var(--c-fg-mute);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+    }
+
+    .cta__title {
+      max-width: 9.5em;
+      margin: 0;
+      color: var(--c-white);
+      font-size: clamp(2.6rem, 11.6cqi, 7.4rem);
+      font-weight: var(--fw-semibold);
+      line-height: 0.92;
+      letter-spacing: -0.058em;
+    }
+
+    .cta__title em {
+      color: var(--c-ember);
+      font-style: normal;
+    }
+
+    .cta__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .cta__row :global(.btn[disabled]) {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .cta__status {
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      line-height: 1.4;
+    }
+
+    .cta__line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--c-white);
+    }
+
+    .cta__line strong {
+      font-weight: 500;
+    }
+
+    .cta__dot {
+      flex: 0 0 auto;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2f9e5b;
+    }
+
+    .cta__email {
+      padding-left: 15px;
+      color: var(--c-fg-mute);
+    }
+
+    /* Ember panel: the portrait as a window that bleeds off the bottom edge. */
+    .cta__photo {
+      position: relative;
+      min-height: 0;
+      aspect-ratio: 1;
+      margin: 0;
+      overflow: hidden;
+      border-radius: 20px;
+      background: var(--c-ember);
+    }
+
+    .cta__frame {
+      position: absolute;
+      inset: 7% 7% 0;
+      overflow: hidden;
+      border-radius: 14px 14px 0 0;
+      background: var(--c-ink);
+    }
+
+    .cta__frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 52% 34%;
+      transform-origin: 52% 40%;
+      transition: transform 1.2s var(--ease-out);
+    }
+
+    .cta:has(.cta__btn:is(:hover, :focus-visible)) .cta__frame img {
+      transform: scale(1.04);
+    }
+
+    @media (width >= 600px) and (width < 900px) {
+      .cta__photo {
+        aspect-ratio: 4 / 3;
+      }
+
+      .cta__frame img {
+        object-position: 52% 30%;
+      }
+    }
+
+    @media (width >= 900px) {
+      .cta :global(.cta__grid) {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      }
+
+      .cta__panel {
+        min-height: min(70svh, 660px);
+      }
+
+      .cta__photo {
+        aspect-ratio: auto;
+      }
+    }
+  }
+</style>

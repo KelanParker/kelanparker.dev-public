@@ -1,0 +1,33 @@
+/*
+ * Motion layer: last in the cascade, so reduced-motion rules beat every component (docs/03 §12).
+ * Single source of truth (TC7): html[data-motion='reduce' | 'full'], set before first paint by the
+ * critical inline script in BaseLayout. The @media block is the no-JS fallback (no data-motion attribute).
+ * 0.01ms (not 0/none) keeps transitionend/animationend events firing.
+ */
+@layer motion {
+  :root[data-motion='reduce'] *,
+  :root[data-motion='reduce'] *::before,
+  :root[data-motion='reduce'] *::after {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    transition-delay: 0ms;
+    scroll-behavior: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion]) *,
+    :root:not([data-motion]) *::before,
+    :root:not([data-motion]) *::after {
+      animation-duration: 0.01ms;
+      animation-delay: 0ms;
+      animation-iteration-count: 1;
+      transition-duration: 0.01ms;
+      transition-delay: 0ms;
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Lenis (Phase 6) and view transitions (Phase 8) rules are added here in their phases. */
+}

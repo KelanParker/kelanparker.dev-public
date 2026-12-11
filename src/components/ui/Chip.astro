@@ -1,0 +1,52 @@
+---
+/** Chip / tag (docs/03 §8): mono xs, pill, 1px rule border. Static by default; pass href for a link chip. */
+interface Props {
+  href?: string;
+  tone?: 'default' | 'structure';
+  class?: string;
+}
+
+const { href, tone = 'default', class: className } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag class:list={['chip', `chip--${tone}`, className]} href={href}>
+  <slot />
+</Tag>
+
+<style>
+  @layer components {
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      padding: 4px 10px;
+      border: 1px solid var(--c-rule-2);
+      border-radius: var(--r-pill);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: var(--fw-medium);
+      line-height: var(--lh-label);
+      letter-spacing: var(--tr-label);
+      color: var(--c-fg);
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background-color var(--dur-1) var(--ease-out),
+        border-color var(--dur-1) var(--ease-out);
+    }
+
+    .chip--structure {
+      border-style: dashed;
+      border-color: var(--c-structure);
+      color: var(--c-structure);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      a.chip:hover {
+        background: var(--c-bg-2);
+        border-color: var(--c-fg);
+      }
+    }
+  }
+</style>

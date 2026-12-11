@@ -1,0 +1,16 @@
+/*
+ * Global stylesheet entry (docs/03 §12, TC1).
+ * The layer order is declared ONCE, first, before any other rule. Every global file wraps its
+ * contents in its own layer; every Astro component wraps its <style> in @layer components
+ * (enforced by `npm run check:layers`). BaseLayout also inlines this same statement at the top of
+ * <head>, so the order is fixed even before this file loads.
+ */
+@layer reset, tokens, base, layout, components, utilities, motion;
+
+@import './reset.css';
+@import './tokens.css';
+@import './fonts.css';
+@import './base.css';
+@import './layout.css';
+@import './utilities.css';
+@import './motion.css';

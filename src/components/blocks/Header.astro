@@ -1,0 +1,250 @@
+---
+/**
+ * Site header (docs/02 §0; reference docs/18 §2.2). A transparent fixed bar: the wordmark and a pill nav
+ * on the left and centre-right, the "Start a project" CTA on the right; below 900px, the wordmark and a
+ * "Menu" pill. Both the wordmark and the links sit on white pills (the reference's nav pill), so they stay
+ * legible over every section, dark and orange ones included (the reference's bare wordmark does not).
+ *
+ * afterHero (homepage, R3): hidden above the viewport while the hero is on screen; it slides in once the
+ * hero has been scrolled past and out again on the way back (module: site-header). The hero already
+ * carries the logo, panel nav and the mobile-menu <dialog>; this header reuses that dialog (its menu
+ * button controls #mobile-menu) rather than rendering a second one. Without JS it stays hidden: the hero
+ * panel nav and the footer navigation cover every destination.
+ *
+ * The link to the section in view carries aria-current="true" (module: site-header). In-page links
+ * scroll smoothly and move focus (module: smooth-anchors).
+ */
+import { site } from '@data/site';
+import Button from '@components/ui/Button.astro';
+import Container from '@components/ui/Container.astro';
+import Icon from '@components/ui/Icon.astro';
+import Wordmark from '@components/ui/Wordmark.astro';
+import MobileMenu from './MobileMenu.astro';
+
+interface Props {
+  /** Homepage: reveal after this element (the hero) has been scrolled past. */
+  afterHero?: string;
+}
+
+const { afterHero } = Astro.props;
+const modules = ['site-header', 'smooth-anchors', ...(afterHero ? [] : ['mobile-menu'])].join(' ');
+---
+
+<header class="header" data-module={modules} data-after={afterHero}>
+  <Container width="max" class="header__inner">
+    <span class="header__pill header__brand">
+      <Wordmark href={afterHero ? '/#main' : '/'} />
+    </span>
+
+    <nav class="header__pill header__nav" aria-label="Site">
+      <ul class="header__links" role="list">
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <Button size="sm" href="/#contact" class="header__cta">
+      Start a project
+    </Button>
+
+    <button
+      class="header__pill header__menu"
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      data-menu-open
+    >
+      Menu <Icon name="menu" size={16} />
+    </button>
+    <a class="header__pill header__menu header__menu--nojs" href="#footer-nav">
+      Menu
+    </a>
+  </Container>
+
+  {!afterHero && <MobileMenu />}
+</header>
+
+<style>
+  @layer components {
+    .header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: var(--z-header);
+      height: var(--header-h);
+      pointer-events: none; /* the transparent bar never blocks the page; the pills take the clicks */
+    }
+
+    /* After the hero (homepage): parked above the viewport, and out of the tab order, until shown. */
+    .header[data-after] {
+      visibility: hidden;
+      transform: translateY(-110%);
+      transition:
+        transform var(--dur-3) var(--ease-out),
+        visibility 0s linear var(--dur-3);
+    }
+
+    .header[data-after][data-shown],
+    .header[data-after]:focus-within {
+      visibility: visible;
+      transform: none;
+      transition:
+        transform var(--dur-3) var(--ease-out),
+        visibility 0s;
+    }
+
+    /* No JS: nothing reveals it, so it stays out of the way (the hero and footer navs remain). */
+    :global(html:not(.js)) .header[data-after] {
+      display: none;
+    }
+
+    .header :global(.header__inner) {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      height: 100%;
+    }
+
+    .header__pill,
+    .header :global(.header__cta) {
+      pointer-events: auto;
+    }
+
+    /* Off the homepage the mobile-menu <dialog> is rendered inside this header; without this it inherits
+       the bar's pointer-events: none and its links and Close button cannot be tapped or clicked. */
+    .header :global(.menu) {
+      pointer-events: auto;
+    }
+
+    /* The reference's nav pill: white, a hairline, softly blurred behind. */
+    .header__pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      border: 1px solid var(--c-rule);
+      border-radius: var(--r-pill);
+      background: rgb(255 255 255 / 0.88);
+      color: var(--c-ink);
+      backdrop-filter: blur(10px);
+    }
+
+    .header__brand {
+      padding-inline: var(--sp-4);
+    }
+
+    .header__brand :global(.wordmark) {
+      color: var(--c-ink);
+      font-weight: var(--fw-bold);
+    }
+
+    .header__nav {
+      display: none;
+      margin-left: auto;
+      padding-inline: var(--sp-2);
+    }
+
+    .header__links {
+      display: flex;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .header__links a {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding-inline: var(--sp-4);
+      border-radius: var(--r-pill);
+      color: inherit;
+      font-size: 14px;
+      font-weight: 550;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+    }
+
+    /* No underline (2026-12-09): hover and the active section use a soft accent pill behind the text, in
+       the CTA's accent. Text uses --c-ember-ink (AA on the white pill; the brighter --c-ember is not, at
+       14px). Colour and background only, so nothing moves or resizes. */
+    .header__links a {
+      transition:
+        color var(--dur-2) var(--ease-out),
+        background-color var(--dur-2) var(--ease-out);
+    }
+
+    .header__links a[aria-current] {
+      color: var(--c-ember-ink);
+      background-color: color-mix(in oklab, var(--c-ember) 13%, transparent);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .header__links a:hover {
+        color: var(--c-ember-ink);
+        background-color: color-mix(in oklab, var(--c-ember) 9%, transparent);
+      }
+
+      .header__links a[aria-current]:hover {
+        background-color: color-mix(in oklab, var(--c-ember) 16%, transparent);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .header__links a {
+        transition: none;
+      }
+    }
+
+    :global(html[data-motion='reduce']) .header__links a {
+      transition: none;
+    }
+
+    .header__links a:focus-visible {
+      outline: 2px solid var(--c-ember-ink);
+      outline-offset: -2px;
+    }
+
+    .header :global(.header__cta) {
+      display: none;
+    }
+
+    .header__menu {
+      gap: var(--sp-2);
+      margin-left: auto;
+      padding-inline: var(--sp-4);
+      font-size: var(--text-sm);
+      font-weight: var(--fw-medium);
+      text-decoration: none;
+    }
+
+    /* JS present: real menu button. No JS: plain link to the footer navigation. */
+    :global(html:not(.js)) .header__menu:not(.header__menu--nojs),
+    :global(html.js) .header__menu--nojs {
+      display: none;
+    }
+
+    @media (width >= 900px) {
+      .header__nav {
+        display: inline-flex;
+      }
+
+      .header :global(.header__cta) {
+        display: inline-flex;
+        --btn-h: 44px;
+
+        margin-left: var(--sp-4);
+        /* The reference CTA matches the nav text: 14px, a little heavier. */
+        font-size: 14px;
+        font-weight: var(--fw-semibold);
+      }
+
+      .header__menu,
+      :global(html.js) .header__menu:not(.header__menu--nojs) {
+        display: none;
+      }
+    }
+  }
+</style>

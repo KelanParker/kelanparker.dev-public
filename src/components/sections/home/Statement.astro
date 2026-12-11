@@ -1,0 +1,172 @@
+---
+/**
+ * Positioning statement (docs/02 §2). Type only, no cards: a large two-tone statement with one serif
+ * accent, three columns divided by vertical hairlines, and a mono tech strip.
+ * Copy is DRAFT. "Who it's for" (2026-12-10) describes the clients of the three portfolio projects only, and
+ * stays Draft until Kelan approves it; the tech strip repeats the approved About fact (experience.ts).
+ */
+import { techStrip } from '@data/experience';
+import Chip from '@components/ui/Chip.astro';
+import Container from '@components/ui/Container.astro';
+import Draft from '@components/ui/Draft.astro';
+import Label from '@components/ui/Label.astro';
+
+const columns = [
+  {
+    title: 'What I do',
+    body: 'Design and build websites and web apps, from the first sketch to launch.',
+    draft: true,
+  },
+  {
+    title: 'Who it’s for',
+    body: 'Businesses, creators and teams: so far a car-care company, a filmmaker and a radio control room.',
+    draft: true,
+  },
+  {
+    title: 'What you get',
+    body: 'A fast, accessible site that is easy to run, and a developer who stays reachable.',
+    draft: true,
+  },
+];
+---
+
+<section class="statement" aria-labelledby="statement-title">
+  <Container>
+    <Label index={2} total={10} class="statement__label">
+      Positioning
+    </Label>
+
+    <h2 class="statement__text" id="statement-title">
+      <Draft>
+        A website is often the first <em>conversation</em> with a client.
+      </Draft>{' '}
+      <Draft class="statement__quiet">I make sure it’s a good one, and that it keeps working.</Draft>
+    </h2>
+
+    <ul class="statement__cols" role="list">
+      {columns.map((col) => (
+        <li class="statement__col">
+          <h3 class="statement__col-title">{col.title}</h3>
+          <p class="statement__col-body">{col.draft ? <Draft>{col.body}</Draft> : col.body}</p>
+        </li>
+      ))}
+    </ul>
+
+    <div class="statement__stack">
+      <p class="t-label statement__stack-label">Usually built with</p>
+      <ul class="statement__chips" role="list">
+        {techStrip.map((tool) => (
+          <li>
+            <Chip>{tool}</Chip>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Container>
+</section>
+
+<style>
+  @layer components {
+    .statement {
+      padding-block: var(--space-section);
+      border-top: 1px solid var(--c-rule);
+    }
+
+    .statement :global(.statement__label) {
+      display: block;
+      margin-bottom: var(--sp-6);
+    }
+
+    .statement__text {
+      max-width: 19em;
+      margin: 0;
+      font-size: var(--text-3xl);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tr-display);
+      line-height: var(--lh-heading);
+    }
+
+    .statement__text :global(.statement__quiet) {
+      color: var(--c-fg-mute);
+    }
+
+    .statement__cols {
+      display: grid;
+      gap: var(--sp-6);
+      margin: var(--space-block) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .statement__col {
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--c-rule);
+    }
+
+    .statement__col-title {
+      margin: 0 0 var(--sp-3);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: var(--fw-regular);
+      letter-spacing: var(--tr-label);
+      text-transform: uppercase;
+      color: var(--c-structure);
+    }
+
+    .statement__col-body {
+      max-width: 24em;
+      margin: 0;
+      font-size: var(--text-lg);
+      line-height: var(--lh-lede);
+    }
+
+    .statement__stack {
+      display: grid;
+      gap: var(--sp-3);
+      margin-top: var(--sp-8);
+    }
+
+    .statement__stack-label {
+      margin: 0;
+      color: var(--c-fg-mute);
+    }
+
+    .statement__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    @media (width >= 900px) {
+      .statement__text {
+        max-width: calc((100% + var(--gutter)) / 12 * 10);
+      }
+
+      /* Three columns divided by vertical hairlines instead of cards. */
+      .statement__cols {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+      }
+
+      .statement__col {
+        padding: 0 var(--gutter);
+        border-top: 0;
+        border-left: 1px solid var(--c-rule);
+      }
+
+      .statement__col:first-child {
+        padding-left: 0;
+        border-left: 0;
+      }
+
+      .statement__stack {
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: var(--sp-5);
+      }
+    }
+  }
+</style>

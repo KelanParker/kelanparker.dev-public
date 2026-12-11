@@ -1,0 +1,42 @@
+{
+  "name": "kelan-parker-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Portfolio site for Kelan Parker. Astro, static output.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:preview": "node tools/run-with-env.mjs ENABLE_STYLEGUIDE=true -- astro build",
+    "preview": "astro preview",
+    "preview:styleguide": "node tools/run-with-env.mjs ENABLE_STYLEGUIDE=true -- astro preview",
+    "check": "astro check",
+    "check:layers": "node tools/check-layers.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "playwright test",
+    "test:all": "npm run build && npm run build:preview && playwright test",
+    "fonts:measure": "node tools/measure-fonts.mjs",
+    "verify": "npm run check && npm run check:layers && npm run lint && npm run format:check && npm run test:all"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

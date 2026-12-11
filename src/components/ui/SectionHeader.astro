@@ -1,0 +1,67 @@
+---
+/**
+ * Section header: mono label (optionally numbered) + display heading.
+ * An <em> inside the default slot keeps the heading style (the serif accent was retired 2026-12-09).
+ * Optional `aside` slot for a link or count on the right (≥ md).
+ */
+import Label from './Label.astro';
+
+interface Props {
+  label: string;
+  index?: number;
+  total?: number;
+  level?: 2 | 3;
+  id?: string;
+  class?: string;
+}
+
+const { label, index, total, level = 2, id, class: className } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<header class:list={['section-header', className]}>
+  <Label index={index} total={total}>
+    {label}
+  </Label>
+  <div class="section-header__row">
+    <Heading id={id} class:list={['section-header__title', level === 2 ? 't-display' : 'section-header__title--sm']}>
+      <slot />
+    </Heading>
+    {Astro.slots.has('aside') && (
+      <div class="section-header__aside">
+        <slot name="aside" />
+      </div>
+    )}
+  </div>
+</header>
+
+<style>
+  @layer components {
+    .section-header {
+      display: grid;
+      gap: var(--sp-5);
+      padding-top: var(--sp-5);
+      border-top: 1px solid var(--c-rule);
+    }
+
+    .section-header__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--sp-5);
+    }
+
+    .section-header__title {
+      max-width: 20ch;
+    }
+
+    .section-header__title--sm {
+      font-size: var(--text-2xl);
+    }
+
+    .section-header__aside {
+      flex-shrink: 0;
+    }
+  }
+</style>

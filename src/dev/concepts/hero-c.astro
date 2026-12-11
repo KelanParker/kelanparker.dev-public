@@ -1,0 +1,171 @@
+---
+/**
+ * Hero concept C: Minimal typographic. Name on two lines (second line indented), an Ember full stop,
+ * the role in Instrument Serif, generous Paper. Illustration is reduced to one Blueprint registration mark.
+ */
+import ConceptPage from './ConceptPage.astro';
+import Button from '@components/ui/Button.astro';
+import Container from '@components/ui/Container.astro';
+---
+
+<ConceptPage
+  id="c"
+  name="Minimal typographic"
+  summary="Type carries the whole hero: the name on two lines with an Ember full stop, the role in Instrument Serif, and a lot of Paper. Illustration is reduced to a single Blueprint registration mark. Quietest and fastest; relies entirely on typography and copy."
+>
+  <section class="hero-c" aria-labelledby="hero-title">
+    <Container class="cx-hero hero-c__inner">
+      <p class="cx-eyebrow hero-c__eyebrow">[City], [Country] · [UTC+x]</p>
+
+      <svg class="hero-c__mark" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="12"></circle>
+        <line x1="24" y1="0" x2="24" y2="48"></line>
+        <line x1="0" y1="24" x2="48" y2="24"></line>
+      </svg>
+
+      <h1 class="cx-name hero-c__name" id="hero-title">
+        <span class="hero-c__line">Kelan</span>
+        <span class="hero-c__line hero-c__line--2">
+          Parker<span class="hero-c__stop" aria-hidden="true"></span>
+        </span>
+        <span class="cx-name__role hero-c__role">
+          [Software developer] building <em>[websites and web apps]</em>
+        </span>
+      </h1>
+
+      <div class="hero-c__foot">
+        <dl class="cx-panel hero-c__panel">
+          <dt>Status</dt>
+          <dd>[Available from month]</dd>
+          <dt>Based in</dt>
+          <dd>[City, UTC+x]</dd>
+        </dl>
+
+        <div class="hero-c__intro">
+          <p class="cx-lede">
+            <span class="draft">
+              Websites and web apps with nothing extra: clear structure, careful detail, built to last.
+            </span>
+          </p>
+          <div class="cx-ctas">
+            <Button href="#contact">Start a project</Button>
+            <Button href="#work" variant="secondary">
+              See selected work
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </section>
+</ConceptPage>
+
+<style>
+  @layer components {
+    .hero-c :global(.hero-c__inner) {
+      /*
+       * Two-line name. Desktop: capped at --text-mega, and also by viewport height so the hero fits short
+       * laptops. Phones: up to 1.25 × --text-mega (larger than the approved cap: flagged for review).
+       */
+      --line-em: 3.05;
+      --name-size: min(var(--text-mega) * 1.25, 100cqi / var(--line-em));
+
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      gap: var(--sp-6);
+    }
+
+    .hero-c__mark {
+      position: absolute;
+      top: var(--sp-6);
+      right: var(--margin);
+      width: 40px;
+      height: 40px;
+      fill: none;
+      stroke: var(--c-structure);
+      stroke-width: 1;
+    }
+
+    .hero-c__name {
+      align-self: center;
+    }
+
+    .hero-c__line {
+      display: block;
+      font-size: var(--name-size);
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--tr-mega);
+      line-height: var(--lh-mega);
+      white-space: nowrap;
+      padding-block: 0.04em 0.06em;
+    }
+
+    .hero-c__line--2 {
+      padding-left: 0.5em;
+    }
+
+    .hero-c__stop {
+      display: inline-block;
+      width: 0.17em;
+      height: 0.17em;
+      margin-left: 0.06em;
+      border-radius: 50%;
+      background: var(--c-accent);
+    }
+
+    .hero-c__role {
+      margin: var(--sp-5) 0 0;
+    }
+
+    .hero-c__foot {
+      display: grid;
+      gap: var(--sp-6);
+      padding-top: var(--sp-5);
+      border-top: 1px solid var(--c-rule);
+    }
+
+    .hero-c__intro {
+      order: -1;
+    }
+
+    @media (width >= 900px) {
+      .hero-c :global(.hero-c__inner) {
+        --name-size: min(var(--text-mega), 100cqi / 5, (100svh - var(--header-h) - 22rem) / 1.75);
+      }
+
+      .hero-c__line--2 {
+        padding-left: calc((100cqi + var(--gutter)) / 12 * 2);
+      }
+
+      /* Role sits to the right of "Kelan", aligned to column 8. */
+      .hero-c__name {
+        position: relative;
+      }
+
+      .hero-c__role {
+        position: absolute;
+        top: 0.35em;
+        left: calc((100cqi + var(--gutter)) / 12 * 7);
+        max-width: calc((100cqi + var(--gutter)) / 12 * 5);
+        margin: 0;
+        font-size: var(--text-2xl);
+      }
+
+      .hero-c__foot {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--gutter);
+      }
+
+      .hero-c__panel {
+        grid-column: 1 / 5;
+        align-self: end;
+      }
+
+      .hero-c__intro {
+        order: 0;
+        grid-column: 7 / 13;
+      }
+    }
+  }
+</style>

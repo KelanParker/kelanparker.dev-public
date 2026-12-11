@@ -1,0 +1,340 @@
+---
+/**
+ * Shared frame for the Phase 2 hero composition concepts (dev/preview only, never in production).
+ *
+ * Wireframes built with the approved design system, so each concept shows how real tokens, fonts and
+ * components behave in that composition. Not final artwork: every picture is a labelled placeholder.
+ *
+ * Review conventions (explained in the legend under the hero):
+ *   .draft   dashed Blueprint underline = draft copy, not approved (Phase 2 decision: copy option B)
+ *   [ ... ]  a fact still needed from Kelan (docs/09); never invented
+ */
+import PageLayout from '@layouts/PageLayout.astro';
+import Button from '@components/ui/Button.astro';
+import Container from '@components/ui/Container.astro';
+
+interface Props {
+  id: 'a' | 'b' | 'c';
+  name: string;
+  summary: string;
+}
+
+const { id, name, summary } = Astro.props;
+const nav = ['Work', 'Services', 'About', 'Contact'];
+---
+
+<PageLayout title={`Hero concept ${id.toUpperCase()}: ${name}`} noindex chrome="stub">
+  <nav class="cx-nav" aria-label="Primary" slot="header-end">
+    <ul class="cx-nav__links" role="list">
+      {nav.map((item) => (
+        <li>
+          <a href={`#${item.toLowerCase()}`}>{item}</a>
+        </li>
+      ))}
+    </ul>
+    <span class="cx-nav__status">
+      <span class="cx-nav__dot" aria-hidden="true"></span>
+      <span class="cx-nav__status-text">[Available from month]</span>
+    </span>
+    <Button size="sm" href="#contact" class="cx-nav__cta">
+      Start a project
+    </Button>
+    <button class="cx-nav__menu" type="button" aria-expanded="false">
+      Menu
+    </button>
+  </nav>
+
+  <slot />
+
+  <!-- Start of the next section, so the hero → statement transition can be judged. -->
+  <section class="cx-next" aria-labelledby="cx-next-title">
+    <Container>
+      <p class="t-label cx-next__label">
+        <span class="u-structure">02</span> / 10 · Positioning
+      </p>
+      <h2 class="cx-next__statement" id="cx-next-title">
+        <span class="draft">A website is often the first conversation with a client.</span>{' '}
+        <span class="draft cx-next__quiet">I make sure it's a good one, and that it keeps working.</span>
+      </h2>
+
+      <aside class="cx-legend" aria-label="How to read this concept">
+        <p class="t-label">
+          Concept {id.toUpperCase()} · {name} · wireframe for review
+        </p>
+        <p>{summary}</p>
+        <ul role="list">
+          <li>
+            <span class="draft">Dashed underline</span>: draft copy, not approved yet.
+          </li>
+          <li>
+            <code>[Brackets]</code>: facts still needed from Kelan. Nothing is invented.
+          </li>
+          <li>Hatched frames: placeholder artwork. No photograph or final illustration is used.</li>
+        </ul>
+      </aside>
+    </Container>
+  </section>
+
+  <p class="cx-tag t-label" aria-hidden="true">
+    Concept {id.toUpperCase()}
+  </p>
+</PageLayout>
+
+<style>
+  @layer components {
+    /* Archived Phase 2 concepts (dev only) keep the fonts they were reviewed in; the site moved to
+       Inter and Spline Sans Mono on 2026-12-09. */
+    :global(:root:has(.cx-tag)) {
+      --font-sans: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
+      --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'Cascadia Mono', monospace;
+    }
+
+    /* ── Header content (Phase 2 decision: solid Paper header + hairline, already in PageLayout) ── */
+    .cx-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-6);
+    }
+
+    .cx-nav__links {
+      display: none;
+      gap: var(--sp-6);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cx-nav__links a {
+      color: var(--c-fg);
+      font-size: var(--text-sm);
+      font-weight: var(--fw-medium);
+      text-decoration: none;
+    }
+
+    .cx-nav__status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: var(--tr-label);
+      color: var(--c-fg-mute);
+    }
+
+    .cx-nav__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c-accent);
+    }
+
+    .cx-nav__status-text,
+    .cx-nav :global(.cx-nav__cta) {
+      display: none;
+    }
+
+    .cx-nav__menu {
+      min-height: 44px;
+      padding-inline: var(--sp-4);
+      border: 1px solid var(--c-rule-2);
+      border-radius: var(--r-pill);
+      font-size: var(--text-sm);
+      font-weight: var(--fw-medium);
+    }
+
+    @media (width >= 900px) {
+      .cx-nav__links {
+        display: flex;
+      }
+
+      .cx-nav__status-text {
+        display: inline;
+      }
+
+      .cx-nav :global(.cx-nav__cta) {
+        display: inline-flex;
+      }
+
+      .cx-nav__menu {
+        display: none;
+      }
+    }
+
+    /* ── Shared hero vocabulary (used by hero-a/b/c) ──────────────────────────── */
+    :global(.draft) {
+      text-decoration-line: underline;
+      text-decoration-style: dashed;
+      text-decoration-color: var(--c-structure);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+
+    /* Hero height (docs/02 §1): min(100svh, 960px), minus the fixed header. */
+    :global(.cx-hero) {
+      container-type: inline-size;
+      min-height: calc(min(100svh, 960px) - var(--header-h));
+      padding-block: var(--sp-6) var(--sp-5);
+    }
+
+    :global(.cx-eyebrow) {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: var(--tr-label);
+      color: var(--c-fg-mute);
+    }
+
+    /* The h1 holds role + name (SEO, docs/02 §1). The name fits the hero width, capped at --text-mega. */
+    :global(.cx-name) {
+      margin: 0;
+      font-weight: inherit;
+      line-height: 1;
+    }
+
+    :global(.cx-name__role) {
+      display: block;
+      margin-bottom: var(--sp-3);
+      font-size: var(--text-xl);
+      font-weight: var(--fw-medium);
+      letter-spacing: var(--tr-heading);
+    }
+
+    :global(.cx-name__role em) {
+      font-family: var(--font-serif);
+      font-weight: var(--fw-regular);
+      font-style: italic;
+      letter-spacing: var(--tr-accent);
+    }
+
+    :global(.cx-name__text) {
+      display: block;
+      font-size: var(--name-size, min(var(--text-mega), 100cqi / 5.44));
+      font-weight: var(--fw-bold);
+      letter-spacing: var(--tr-mega);
+      line-height: var(--lh-mega);
+      white-space: nowrap;
+      padding-block: 0.04em 0.08em;
+    }
+
+    :global(.cx-lede) {
+      margin: 0;
+      max-width: 26em;
+      font-size: var(--text-lg);
+      line-height: var(--lh-lede);
+      letter-spacing: var(--tr-lede);
+    }
+
+    :global(.cx-ctas) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-3);
+      margin-top: var(--sp-5);
+    }
+
+    :global(.cx-panel) {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: var(--sp-2) var(--sp-5);
+      margin: 0;
+      font-size: var(--text-sm);
+    }
+
+    :global(.cx-panel dt) {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: var(--tr-label);
+      color: var(--c-fg-mute);
+      padding-top: 0.15em;
+    }
+
+    :global(.cx-panel dd) {
+      margin: 0;
+    }
+
+    /* Placeholder artwork frame: hatched, labelled, never a real picture. */
+    :global(.cx-placeholder) {
+      display: grid;
+      place-items: center;
+      border: 1px dashed var(--c-rule-2);
+      background: repeating-linear-gradient(135deg, transparent 0 11px, var(--c-rule) 11px 12px), var(--c-bg-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: var(--tr-label);
+      color: var(--c-fg-mute);
+      text-align: center;
+    }
+
+    :global(.cx-caption) {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: var(--tr-label);
+      color: var(--c-structure);
+    }
+
+    /* ── Next section stub + legend ──────────────────────────────────────────── */
+    .cx-next {
+      padding-block: var(--space-section);
+      border-top: 1px solid var(--c-rule);
+    }
+
+    .cx-next__label {
+      margin: 0 0 var(--sp-6);
+      color: var(--c-fg-mute);
+    }
+
+    .cx-next__statement {
+      max-width: 22em;
+      margin: 0;
+      font-size: var(--text-3xl);
+      font-weight: var(--fw-semibold);
+      line-height: var(--lh-heading);
+      letter-spacing: var(--tr-display);
+    }
+
+    .cx-next__quiet {
+      color: var(--c-fg-mute);
+    }
+
+    .cx-legend {
+      max-width: var(--w-text);
+      margin-top: var(--space-block);
+      padding: var(--sp-5);
+      border: 1px dashed var(--c-structure);
+      border-radius: var(--r-md);
+      font-size: var(--text-sm);
+    }
+
+    .cx-legend p {
+      margin: 0 0 var(--sp-3);
+    }
+
+    .cx-legend .t-label {
+      color: var(--c-structure);
+    }
+
+    .cx-legend ul {
+      display: grid;
+      gap: var(--sp-1);
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    .cx-tag {
+      position: fixed;
+      right: var(--sp-4);
+      bottom: var(--sp-4);
+      z-index: var(--z-toast);
+      margin: 0;
+      padding: var(--sp-1) var(--sp-3);
+      border: 1px dashed var(--c-structure);
+      border-radius: var(--r-pill);
+      background: var(--c-bg);
+      color: var(--c-structure);
+    }
+  }
+</style>

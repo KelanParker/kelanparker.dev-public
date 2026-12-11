@@ -1,0 +1,792 @@
+---
+/**
+ * Hero, static (R1, docs/19 §3.2). Recreates the reference hero's layout, proportions and hierarchy
+ * (docs/18 §2.1) with Kelan's own identity and content.
+ *
+ * Wide layout (≥ 900px): one orange card filling the first viewport inside a small inset. The giant
+ * first name sits top-left, the portrait rises from the bottom edge, the role and actions sit
+ * bottom-left, and a cream panel on the right holds the navigation, the statement, the notes, the
+ * résumé card and availability.
+ * Stacked layout (< 900px): the orange stage (logo, menu button, name, portrait, role, actions), then the
+ * cream panel as a card below it, still inside the orange frame.
+ *
+ * Static only. Pointer parallax, the glow response, panel fade and entrance are R2. The head turn waits
+ * for stage 2 (R-4). The portrait is Kelan's approved stage-1 frame (static), pre-encoded to AVIF and
+ * WebP with alpha at three widths in public/images/hero/ (the PNG master stays outside Git).
+ *
+ * Accessibility: the h1 carries the full name and role (visually hidden); the giant first name and the
+ * decorative <h1> tags are aria-hidden. Colours that differ from the reference do so only to meet WCAG
+ * 2.2 AA (R-2); tests/hero.spec.ts samples the rendered pixels behind the white text to prove it.
+ * The hero is also the mobile-menu module root (its menu button opens the shared <dialog>).
+ */
+import { site } from '@data/site';
+import { hero } from '@data/hero';
+import Draft from '@components/ui/Draft.astro';
+import Icon from '@components/ui/Icon.astro';
+import MobileMenu from '@components/blocks/MobileMenu.astro';
+
+const srcset = (ext: 'avif' | 'webp', widths: readonly number[] = hero.portrait.widths) =>
+  widths.map((w) => `${hero.portrait.base}-${w}.${ext} ${w}w`).join(', ');
+// Stacked layout (< 900px): the srcset stops at 1000px. Phones at DPR 2.6+ would otherwise pick the 1351
+// file for a portrait that the card crops to about 60% of its width (measured: mobile LCP 2.5s).
+const narrow = '(max-width: 899.98px)';
+---
+
+<div class="ahw" data-module="mobile-menu smooth-anchors">
+  <section class="ah" aria-labelledby="ah-title" data-module="hero-depth" style={`--name-em: ${hero.nameEm}`}>
+    <div class="ah__stage">
+      <span class="ah__glow" aria-hidden="true"></span>
+
+      <a class="ah__logo" href="/">
+        <span class="ah__avatar" aria-hidden="true">
+          {hero.firstName.charAt(0)}
+        </span>
+        <span>{hero.firstName}</span>
+      </a>
+
+      <button
+        class="ah__menu"
+        type="button"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        data-menu-open
+      >
+        <Icon name="menu" size={20} />
+      </button>
+      <a class="ah__menu ah__menu--nojs" href="#footer-nav">
+        Menu
+      </a>
+
+      <h1 class="ah__name" id="ah-title">
+        <span class="ah__name-text" aria-hidden="true">
+          {hero.firstName}
+        </span>
+        <span class="sr-only">
+          {site.name}, {site.role}
+        </span>
+        <span class="ah__tag ah__tag--open" aria-hidden="true">
+          &lt;h1&gt;
+        </span>
+        <span class="ah__tag ah__tag--close" aria-hidden="true">
+          &lt;/h1&gt;
+        </span>
+      </h1>
+
+      <div class="ah__portrait">
+        <picture>
+          <source
+            media={narrow}
+            type="image/avif"
+            srcset={srcset('avif', hero.portrait.narrowWidths)}
+            sizes={hero.portrait.sizes}
+          />
+          <source
+            media={narrow}
+            type="image/webp"
+            srcset={srcset('webp', hero.portrait.narrowWidths)}
+            sizes={hero.portrait.sizes}
+          />
+          <source type="image/avif" srcset={srcset('avif')} sizes={hero.portrait.sizes} />
+          <source type="image/webp" srcset={srcset('webp')} sizes={hero.portrait.sizes} />
+          <img
+            src={`${hero.portrait.base}-1000.webp`}
+            alt={hero.portrait.alt}
+            width={hero.portrait.width}
+            height={hero.portrait.height}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+      </div>
+
+      <div class="ah__intro">
+        <p class="ah__role" aria-hidden="true">
+          {site.role}
+        </p>
+        <div class="ah__actions">
+          <a class="ah__cta" href={hero.primary.href}>
+            <span>{hero.primary.label}</span>
+            <span class="ah__disc" aria-hidden="true">
+              <Icon name="arrow-right" size={16} />
+            </span>
+          </a>
+          <a class="ah__link" href={hero.secondary.href}>
+            {hero.secondary.label}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <aside class="ah__panel" aria-label="About Kelan">
+      <nav class="ah__pnav" aria-label="Primary">
+        <ul role="list">
+          {hero.nav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <p class="ah__statement">{hero.statement.map((s) => ('accent' in s ? <em>{s.text}</em> : s.text))}</p>
+
+      <ul class="ah__notes" role="list">
+        {hero.notes.map((note) => (
+          <li>
+            <Draft>{note}</Draft>
+          </li>
+        ))}
+      </ul>
+
+      <div class="ah__foot">
+        <p class="ah__label">{hero.resume.label}</p>
+        <div class="ah__cv">
+          <p class="ah__cv-name">{hero.resume.name}</p>
+          <p class="ah__cv-line">{hero.resume.line}</p>
+          {hero.resume.cvUrl ? (
+            <a class="ah__cv-btn" href={hero.resume.cvUrl}>
+              <span>Download CV</span>
+              <span class="ah__disc" aria-hidden="true">
+                <Icon name="arrow-right" size={16} />
+              </span>
+            </a>
+          ) : (
+            <p class="ah__cv-btn" data-pending>
+              {hero.resume.cvPending}
+            </p>
+          )}
+        </div>
+        {hero.resume.cvMeta && <p class="ah__cv-meta">{hero.resume.cvMeta}</p>}
+        <p class="ah__avail">{hero.availability}</p>
+      </div>
+    </aside>
+  </section>
+
+  <MobileMenu />
+</div>
+
+<style>
+  @layer components {
+    .ahw {
+      /* Reference: a 12px frame at 1440 and about 8px at tablet and phone widths (docs/18 §2.1). */
+      --pad: clamp(8px, 0.83vw, 12px);
+      --gut: clamp(16px, 2.2vw, 32px);
+      /* Reference: 370px up to about 1450px wide, then 26% of the card, capped at 470px (from about
+         1840px). Resolved against the .ah container where it is used. */
+      --panel-w: clamp(370px, 26cqi, 470px);
+
+      padding: var(--pad);
+    }
+
+    .ah {
+      --c-focus: var(--hero-ink);
+
+      container-type: inline-size;
+      position: relative;
+      isolation: isolate;
+      overflow: clip;
+      border-radius: 22px;
+      color: var(--hero-cream);
+      font-family: var(--font-inter);
+      letter-spacing: -0.008em;
+      /* The orange field: a deeper left and bottom-left (behind the small white text), a brighter
+         field top-centre and right, capped at --hero-orange-hi (see tokens.css). */
+      background:
+        radial-gradient(70% 60% at 0% 100%, var(--hero-orange-deep) 0%, rgb(165 54 6 / 0) 100%),
+        linear-gradient(100deg, var(--hero-orange-lo) 0%, var(--hero-orange) 22%, var(--hero-orange-hi) 55%),
+        var(--hero-orange);
+    }
+
+    .ah__stage {
+      position: relative;
+    }
+
+    /* Soft glow behind the portrait (static in R1; R2 makes it respond to the pointer). */
+    .ah__glow {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      /* Kept faint: under the name the field must stay at 3:1 or better for the white text. */
+      background: radial-gradient(38% 46% at 52% 48%, rgb(255 140 60 / 0.1), rgb(255 140 60 / 0) 100%);
+      pointer-events: none;
+    }
+
+    /* ── Logo (top left) ── */
+    .ah__logo {
+      position: absolute;
+      z-index: 3;
+      top: calc(var(--gut) * 0.75 + 11px);
+      left: var(--gut);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-decoration: none;
+    }
+
+    /* Placeholder avatar: a monogram until an approved photo or artwork exists (R-5). */
+    .ah__avatar {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 2px solid var(--hero-cream);
+      border-radius: 50%;
+      background: var(--hero-ink);
+      color: var(--hero-cream);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    /* ── Menu button (stacked layout only; wide layout uses the panel nav) ── */
+    .ah__menu {
+      position: absolute;
+      z-index: 3;
+      top: 15px;
+      right: var(--gut);
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--hero-cream);
+      color: var(--hero-ink);
+      cursor: pointer;
+    }
+
+    .ah__menu--nojs {
+      width: auto;
+      padding-inline: 14px;
+      border-radius: var(--r-pill);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    :global(html:not(.js)) .ah__menu:not(.ah__menu--nojs),
+    :global(html.js) .ah__menu--nojs {
+      display: none;
+    }
+
+    /* ── Name: fitted to its box in CSS (no JS, so it is visible at once and never shifts) ── */
+    .ah__name {
+      position: absolute;
+      z-index: 0;
+      margin: 0;
+      font-family: var(--font-shoulders);
+      font-size: var(--name-size);
+      font-weight: 800;
+      line-height: 0.76;
+      letter-spacing: -0.012em;
+      /* A fixed width from the same measured ratio that sizes the name: the closing tag (left: 100%)
+         stays put while the fallback font swaps to Big Shoulders. */
+      width: calc(var(--name-size) * var(--name-em));
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--hero-cream);
+    }
+
+    .ah__name-text {
+      display: block;
+    }
+
+    .ah__tag {
+      position: absolute;
+      font-family: var(--font-spline);
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: rgb(255 250 245 / 0.85);
+    }
+
+    /* Just above the cap line: Big Shoulders' caps rise about 0.04 of the name size above the 0.76
+       line box (measured). Uses --name-size because em here is the tag's own 11px.
+       Capped at 16px (from about 1500px wide) so on very large names the tag sits beside the first
+       letter's top, as in the reference, instead of rising into the logo. */
+    .ah__tag--open {
+      bottom: calc(100% + min(var(--name-size) * 0.04, 16px) + 6px);
+      left: 0;
+    }
+
+    .ah__tag--close {
+      top: calc(100% + 4px);
+      left: 100%;
+      transform: translateX(-0.5ch);
+    }
+
+    /* ── Portrait: in front of the name (as in the reference, so the face is never covered by the
+       letters), behind the role, actions and panel; the card's bottom edge crops the jacket ── */
+    .ah__portrait {
+      position: absolute;
+      z-index: 1;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .ah__portrait :global(picture) {
+      display: block;
+      height: 100%;
+    }
+
+    .ah__portrait :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      -webkit-user-drag: none;
+    }
+
+    /* ── Pointer depth (R2 Stage A, src/scripts/modules/hero-depth.ts) ──
+       The module sets --dx/--dy (−1…1) and data-depth="active" only while the pointer moves the hero;
+       at rest neither exists, so the static render is untouched. Depth order: the glow (a light) and
+       the portrait (nearest) follow the pointer; the name (behind) drifts the other way. Text, actions
+       and the panel never move. Uses the individual translate/rotate properties so the layers' own
+       layout transforms are left alone. Strengths are small on purpose: the name's contrast margin is
+       0.07 above 3:1 and the face must stay clear of the panel at 1024. */
+    .ah__stage[data-depth='active'] .ah__glow {
+      translate: calc(var(--dx, 0) * 26px) calc(var(--dy, 0) * 17px);
+    }
+
+    .ah__stage[data-depth='active'] .ah__name {
+      translate: calc(var(--dx, 0) * -7px) calc(var(--dy, 0) * -4px);
+    }
+
+    .ah__stage[data-depth='active'] .ah__portrait {
+      translate: calc(var(--dx, 0) * 12px) calc(var(--dy, 0) * 7px);
+    }
+
+    .ah__stage[data-depth='active'] .ah__portrait :global(picture) {
+      transform: perspective(1600px) rotateY(calc(var(--dx, 0) * 3deg)) rotateX(calc(var(--dy, 0) * -2deg));
+      transform-origin: 46.6% 35%;
+    }
+
+    /* ── Role and actions (bottom left) ── */
+    .ah__intro {
+      position: absolute;
+      z-index: 2;
+      left: var(--gut);
+    }
+
+    /* A soft, darker halo under the role and actions: on phones the card's darker bottom-left sits below
+       the panel, and on wide layouts the portrait's lit jacket edge can run behind the secondary link.
+       It keeps the small white text at 4.5:1 or better (tested). */
+    .ah__intro::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      /* A closest-side ellipse fades to zero inside its own box, so no box edge ever shows (only the card
+         or stage edge clips it). Same core strength as before; the tail eases out over the outer half. */
+      inset: -110px -160px -110px calc(-1 * var(--gut) - 140px);
+      background: radial-gradient(
+        closest-side,
+        rgb(150 44 4 / 0.88) 0%,
+        rgb(150 44 4 / 0.88) 52%,
+        rgb(150 44 4 / 0.64) 66%,
+        rgb(150 44 4 / 0.34) 80%,
+        rgb(150 44 4 / 0.11) 91%,
+        rgb(150 44 4 / 0) 100%
+      );
+      pointer-events: none;
+    }
+
+    .ah__role {
+      display: flex;
+      width: fit-content;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-family: var(--font-spline);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .ah__role::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    /* One row at 390px and up (reference); the link wraps below the button on narrower phones. */
+    .ah__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px clamp(20px, 6vw, 28px);
+      margin-top: 16px;
+    }
+
+    .ah__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      height: 52px;
+      padding: 0 7px 0 22px;
+      border-radius: var(--r-pill);
+      background: var(--hero-cream);
+      color: var(--hero-ink);
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .ah__disc {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--hero-disc);
+      color: var(--hero-cream);
+    }
+
+    .ah__link {
+      color: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 7px;
+      white-space: nowrap;
+    }
+
+    /* ── Panel ── */
+    .ah__panel {
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      background: var(--hero-cream);
+      color: var(--hero-ink);
+    }
+
+    .ah__pnav ul {
+      display: flex;
+      justify-content: flex-end;
+      gap: 22px;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Reference (docs/18 §1.3, §2.1): 14px / 550, understated; the nav fades in (0.7s, 1s delay). Only
+       with JS and full motion, so no-JS and reduced motion show it at once. */
+    :global(html.js[data-motion='full']) .ah__pnav {
+      animation: ah-pnav-in 0.7s var(--ease-out) 1s both;
+    }
+
+    @keyframes ah-pnav-in {
+      from {
+        opacity: 0;
+      }
+    }
+
+    .ah__pnav a {
+      position: relative;
+      display: inline-block;
+      padding-block: 2px;
+      border-radius: 4px;
+      color: inherit;
+      font-size: 14px;
+      font-weight: 550;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+    }
+
+    /* Hover: a hairline draws in from the left and retracts to the right. */
+    .ah__pnav a::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 1.5px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .ah__pnav a:hover::after {
+        transform: scaleX(1);
+        transform-origin: left;
+      }
+    }
+
+    .ah__pnav a:focus-visible {
+      outline-offset: 4px;
+    }
+
+    .ah__statement {
+      margin: 0;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+    }
+
+    .ah__statement em {
+      font-style: normal;
+      color: var(--hero-acc-ink);
+    }
+
+    .ah__notes {
+      display: grid;
+      gap: 9px;
+      margin: 28px 0 0;
+      padding: 0;
+    }
+
+    .ah__notes li,
+    .ah__label,
+    .ah__cv-meta,
+    .ah__avail {
+      font-family: var(--font-spline);
+      font-size: 12px;
+      font-weight: 450;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--hero-mute);
+    }
+
+    .ah__notes li {
+      display: flex;
+      gap: 12px;
+    }
+
+    .ah__notes li::before {
+      content: '—';
+      color: var(--hero-acc-ink);
+    }
+
+    .ah__foot {
+      margin-top: auto;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgb(29 9 2 / 0.12);
+    }
+
+    .ah__label {
+      margin: 0 0 12px;
+    }
+
+    .ah__cv {
+      padding: 16px 16px 14px;
+      border-radius: 14px;
+      background: var(--hero-cream-2);
+    }
+
+    .ah__cv-name {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .ah__cv-line {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--hero-mute);
+    }
+
+    .ah__cv-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 46px;
+      margin: 14px 0 0;
+      padding: 0 7px 0 18px;
+      border-radius: var(--r-pill);
+      background: var(--hero-ink);
+      color: var(--hero-cream);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* No CV yet: a quiet note in the same footprint, not a button (no fill, no arrow, no pointer). */
+    .ah__cv-btn[data-pending] {
+      justify-content: center;
+      padding: 0 18px;
+      border: 1px dashed rgb(29 9 2 / 0.28);
+      background: transparent;
+      color: var(--hero-mute);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .ah__cv-btn .ah__disc {
+      width: 32px;
+      height: 32px;
+    }
+
+    .ah__cv-meta {
+      margin: 14px 0 0;
+    }
+
+    .ah__avail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 0;
+      font-weight: 600;
+      color: var(--hero-acc-ink);
+    }
+
+    .ah__avail::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ── Stacked layout (< 900px) ── */
+    @media (width < 900px) {
+      .ah__stage {
+        /* Reference: the orange stage is about two thirds of the viewport height (768×1024, 390×844). */
+        min-height: max(66svh, 520px);
+        /* The lower jacket runs past the stage edge; clip it there so it never covers the panel. */
+        overflow: clip;
+      }
+
+      .ah__name {
+        --name-size: min((100cqi - 2 * var(--gut) - 8px) / var(--name-em), 230px);
+
+        top: calc(68px + var(--name-size) * 0.08);
+        left: var(--gut);
+      }
+
+      .ah__logo {
+        top: 17px;
+      }
+
+      /* Right-aligned under the name so it never leaves the card on phones. */
+      .ah__tag--close {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
+
+      /* Head centred (the head's centre is 46.6% across the image); 14.5% of the image (lower jacket)
+         runs below the stage edge, so the head matches the reference size and top position. */
+      .ah__portrait {
+        left: 50%;
+        height: 94%;
+        aspect-ratio: 1351 / 1164;
+        transform: translate(-46.6%, 14.5%);
+      }
+
+      .ah__portrait :global(img) {
+        width: 100%;
+        height: 100%;
+      }
+
+      .ah__intro {
+        bottom: 22px;
+      }
+
+      .ah__panel {
+        margin: 8px;
+        padding: 24px;
+      }
+
+      .ah__pnav {
+        display: none;
+      }
+
+      .ah__statement {
+        max-width: 14em;
+        font-size: 21px;
+      }
+
+      .ah__foot {
+        margin-top: 24px;
+      }
+
+      .ah__cv {
+        max-width: 640px;
+      }
+    }
+
+    /* ── Wide layout (≥ 900px) ── */
+    @media (width >= 900px) {
+      .ah {
+        height: calc(100svh - 2 * var(--pad));
+        min-height: 600px;
+      }
+
+      .ah__stage {
+        position: absolute;
+        inset: 0;
+      }
+
+      .ah__menu {
+        display: none;
+      }
+
+      /* Box: the space left of the panel, less the left edge and a right gap (measured from the
+         reference at 1280–2560). The name fills the box's width, like the reference; only short wide
+         screens cap it by height (reference: about 0.64 of the viewport height at 1920×800). When the
+         cap applies, the name is centred in the box instead of leaving all the slack on the right. */
+      .ah__name {
+        --name-box: calc(100cqi - var(--panel-w) - var(--pad) - 3.4 * var(--gut));
+        --name-size: min(var(--name-box) / var(--name-em), 64svh);
+
+        /* Reference: the letters' ink top rises slightly as the name grows (about 122px at 1920×1080,
+           112px at 2560×1440). The correction is zero at 1440 and below, so the approved layouts keep
+           their position. */
+        top: calc(var(--gut) * 0.75 + 70px + var(--name-size) * 0.08 + min(0px, 36.6px - var(--name-size) * 0.083));
+        left: calc(var(--gut) * 1.2 + (var(--name-box) - var(--name-size) * var(--name-em)) / 2);
+      }
+
+      /* Reference geometry: the frame spans 59% of the card from 19.5%, anchored to the bottom edge.
+         It passes behind the panel (the reference draws it over the panel and covers panel text). */
+      /* Head width and top matched to the reference (about 480px wide, top about 158px below the card
+         top at 1440×900). The width is capped by the card height so short screens never clip the hair;
+         the head centre sits at 47.9% of the card; 14% of the image (lower jacket) runs below the edge. */
+      .ah__portrait {
+        --pw: min(69cqi, (100svh - 2 * var(--pad)) * 1.12);
+
+        /* The face looks right; its nose tip is about 70% across the image. On narrow wide layouts (about
+           900–1150px) the head moves left just enough to keep the face 32px clear of the panel. */
+        left: min(47.9cqi - 0.466 * var(--pw), 100cqi - var(--pad) - var(--panel-w) - 0.7 * var(--pw) - 32px);
+        width: var(--pw);
+        transform: translateY(14%);
+      }
+
+      .ah__intro {
+        bottom: calc(var(--gut) * 1.15);
+      }
+
+      .ah__panel {
+        position: absolute;
+        top: var(--pad);
+        right: var(--pad);
+        bottom: var(--pad);
+        width: var(--panel-w);
+        padding: 26px 28px 18px 29px;
+      }
+
+      .ah__statement {
+        margin-top: clamp(40px, 6.2svh, 72px);
+        font-size: clamp(1.25rem, 1.95vw, 1.75rem);
+      }
+    }
+
+    /* Narrow wide layouts (900–1179px): the notes don't fit beside the statement (reference at 1024). */
+    @media (900px <= width < 1180px) {
+      .ah__notes {
+        display: none;
+      }
+    }
+  }
+</style>

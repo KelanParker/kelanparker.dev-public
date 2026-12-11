@@ -1,0 +1,87 @@
+---
+/**
+ * BaseLayout (docs/05 §2): <html>, <head>, critical inline script, font preload, global CSS, skip link.
+ */
+import '@styles/global.css';
+import SEO from '@components/seo/SEO.astro';
+import Cursor from '@components/blocks/Cursor.astro';
+import { site } from '@data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  theme?: 'paper' | 'ink';
+}
+
+const { title, description, noindex = false, theme } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang} data-theme={theme === 'ink' ? 'ink' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Fixes the cascade layer order before any stylesheet loads (TC1, docs/03 §12). -->
+    <style is:inline>
+      @layer reset, tokens, base, layout, components, utilities, motion;
+    </style>
+    <!--
+      Critical inline script (docs/05 §4, TC7): runs before first paint.
+      - .js on <html> (progressive enhancement hook)
+      - data-motion="reduce|full": the single source of truth for reduced motion, kept in sync live.
+      A site-level motion toggle (D10) would add a stored preference here once approved.
+    -->
+    <script is:inline>
+      (function () {
+        const d = document.documentElement;
+        d.classList.add('js');
+        const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        function apply() {
+          d.setAttribute('data-motion', mq.matches ? 'reduce' : 'full');
+        }
+        apply();
+        if (mq.addEventListener) mq.addEventListener('change', apply);
+      })();
+    </script>
+    <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f2f0eb" />
+    <SEO title={title} description={description} noindex={noindex} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <slot />
+    <Cursor />
+    <!-- Client entry (docs/05 §4): bundled and hashed by Astro; loads only the modules a page uses. -->
+    <script>
+      import '@scripts/main';
+    </script>
+  </body>
+</html>
+
+<style>
+  @layer components {
+    .skip-link {
+      position: fixed;
+      top: var(--sp-3);
+      left: var(--sp-3);
+      z-index: calc(var(--z-cursor) + 1);
+      padding: var(--sp-3) var(--sp-4);
+      border-radius: var(--r-pill);
+      background: var(--c-ink);
+      color: var(--c-paper);
+      font-weight: var(--fw-medium);
+      text-decoration: none;
+      transform: translateY(calc(-100% - var(--sp-5)));
+    }
+
+    .skip-link:focus-visible {
+      transform: none;
+      outline-color: var(--c-ember);
+    }
+  }
+</style>
