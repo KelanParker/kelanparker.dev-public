@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { deniedTermHits } from './support/anonymity';
 
 /**
- * Case studies (R5 Sandagiri, R6 Manuja, R7 Tharu FM MCR (demo)) and the cards that open them. Every case study meets the same
+ * Case studies (R5 Sandagiri, R6 Manuja, R7 Tharu FM MCR (demo), NEXORA) and the cards that open them. Every case study meets the same
  * standard: overview, "My role", chapters in order, the live link at the top and the bottom, explained
  * screenshots that load, no overflow, axe clean.
  */
@@ -28,6 +28,27 @@ const STUDIES = [
       'See it running',
     ],
     features: ['Multi-branch management', 'Automated car wash booking', 'Service discovery'],
+  },
+  {
+    slug: 'nexora-gaming-arena',
+    title: 'NEXORA Gaming Arena',
+    live: 'https://nexora-staging-demo.netlify.app/',
+    linkName: 'Open Staging Demo',
+    status: 'Staging demo',
+    role: 'Project Lead · Full-Stack Development',
+    images: 8,
+    h2: [
+      'The brief',
+      'My role',
+      'My approach',
+      'Challenges and decisions',
+      'Key features',
+      'A visual walkthrough',
+      'Technical implementation',
+      'Outcome and next steps',
+      'See it running',
+    ],
+    features: ['Gaming experiences', 'The arena at a glance', 'Five-step booking'],
   },
   {
     slug: 'manuja-creator-portfolio',
@@ -227,6 +248,23 @@ test.describe('case study: Sandagiri hosting note', () => {
       'Booking system',
       'Admin console',
     ]);
+  });
+});
+
+test.describe('case study: NEXORA staging note', () => {
+  test('confirmed equipment only, labelled as staging, nothing unfinished presented as working', async ({ page }) => {
+    await page.goto('/work/nexora-gaming-arena/');
+    await expect(page.locator('#brief')).toContainText(
+      'more than ten setups: three high-end PCs, five PlayStation 5 setups, a car racing simulator, and VR with a Meta Quest headset and PS5 VR',
+    );
+    await expect(page.locator('.cs-intro__wake')).toHaveAttribute('href', '#hosting');
+    const note = page.locator('#hosting');
+    await expect(note).toContainText('The link opens the staging site, not the final address.');
+    await expect(note).toContainText('Online payment and SMS or email messages are not connected.');
+    await expect(note).toContainText('The VR headsets cannot be booked online until their prices are set.');
+    // Visitors are never pointed at the staff sign-in.
+    expect(await page.content()).not.toMatch(/\/admin\b/);
+    await expect(page.locator('main a[href*="github.com"]')).toHaveCount(0);
   });
 });
 

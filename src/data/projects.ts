@@ -1,5 +1,5 @@
 /**
- * Selected work (R4, 2026-12-08). Exactly three projects, confirmed by Kelan, in this order.
+ * Selected work (R4, 2026-12-08; NEXORA added 2026-12-22). Four projects, confirmed by Kelan, in this order.
  *
  * Every statement below comes from the project's own records (read-only):
  * - Sandagiri: the project README and documentation (demo acceptance, infrastructure and business
@@ -7,6 +7,7 @@
  * - Manuja: the project README and notes, and the live site.
  * - Tharu FM MCR (demo) (R7, updated 2026-12-09): the current application, an internal MCR system; screenshots from its
  *   anonymized demo environment (see data/case-studies.ts).
+ * - NEXORA: the project source, and the hosted staging site (captured 2026-12-22, no booking submitted).
  * Screenshots are genuine captures (2026-12-08), in public/images/work/.
  * Nothing here is invented: no clients, metrics, outcomes or testimonials beyond those records.
  *
@@ -48,6 +49,9 @@ export interface Project {
   order: number;
   review?: string[];
 }
+
+/** NEXORA staging demo: the only place its address is stored. Replace it here once the client has a domain. */
+export const NEXORA_URL = 'https://nexora-staging-demo.netlify.app/';
 
 const shot = (base: string, widths: number[], width: number, height: number, alt: string): Shot => ({
   base: `/images/work/${base}`,
@@ -101,6 +105,45 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'nexora-gaming-arena',
+    title: 'NEXORA Gaming Arena',
+    publication: 'approved',
+    category: 'Gaming arena & booking',
+    status: { label: 'Staging demo', tone: 'demo' },
+    subtitle: 'PS5, PC, racing & VR · Ragama, Sri Lanka',
+    summary:
+      'A website and online booking system for a gaming arena in Ragama. Players see the setups, pick a free time and reserve a station; the desk runs the day from an admin panel.',
+    features: [
+      'Five-step booking with live free times for each station',
+      'Several stations booked together, or not at all',
+      'Admin panel for bookings, stations, members and prices',
+    ],
+    stack: ['React', 'Vite', 'PostgreSQL', 'Netlify'],
+    figure: { value: '10+', caption: 'Gaming setups in one arena' },
+    link: { label: 'Open the staging demo', href: NEXORA_URL },
+    caseStudy: '/work/nexora-gaming-arena/',
+    media: {
+      kind: 'shots',
+      main: shot(
+        'nexora-home',
+        [800, 1200, 1600],
+        1600,
+        1000,
+        'NEXORA Gaming Arena homepage: “Now open in Ragama” over a neon-lit room of gaming PCs',
+      ),
+      inset: shot(
+        'nexora-booking',
+        [480, 760],
+        760,
+        387,
+        'Booking flow, step 3 of 5: choosing a date, how many stations to reserve and a free start time',
+      ),
+    },
+    theme: 'dark',
+    order: 2,
+    review: ['Staging address, not the final domain: change NEXORA_URL when the client has one.'],
+  },
+  {
     slug: 'manuja-creator-portfolio',
     title: 'Manuja Creator Portfolio',
     publication: 'approved',
@@ -135,7 +178,7 @@ export const projects: Project[] = [
       ),
     },
     theme: 'dark',
-    order: 2,
+    order: 3,
     review: ['No figure (Kelan, 2026-12-10): developer test counts are not shown as project outcomes.'],
   },
   {
@@ -173,7 +216,7 @@ export const projects: Project[] = [
       ),
     },
     theme: 'sand',
-    order: 3,
+    order: 4,
     review: [
       'Anonymized showcase (Kelan, 2026-12-10): the real station is never named; the card, case study and site use “Tharu FM MCR (demo)”, status “Anonymized demo”. The real system’s own name is not shown either.',
       'Screenshots: the current app’s anonymized demo environment, 2026-12-09 (fictional THARU channels and staff).',

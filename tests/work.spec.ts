@@ -1,22 +1,24 @@
 import { test, expect } from '@playwright/test';
 import { deniedTermHits } from './support/anonymity';
 
-/** Selected Work (R4, 2026-12-08): three confirmed projects, honest status labels, genuine images. */
+/** Selected Work (R4, 2026-12-08; NEXORA added 2026-12-22): four confirmed projects, honest status labels, genuine images. */
 test.describe('selected work', () => {
-  test('shows exactly the three confirmed projects, in order', async ({ page }) => {
+  test('shows exactly the four confirmed projects, in order', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#work .card__title')).toHaveText([
       'Sandagiri Trading',
+      'NEXORA Gaming Arena',
       'Manuja Creator Portfolio',
       'Tharu FM MCR (demo)',
     ]);
-    await expect(page.locator('#work .work__count')).toHaveText(/03\s+projects/);
+    await expect(page.locator('#work .work__count')).toHaveText(/04\s+projects/);
   });
 
   test('each card states its status honestly; Tharu FM MCR (demo) is an anonymized demo', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#sandagiri-trading .card__status')).toHaveText('Public demo');
     await expect(page.locator('#manuja-creator-portfolio .card__status')).toHaveText('Live');
+    await expect(page.locator('#nexora-gaming-arena .card__status')).toHaveText('Staging demo');
     const tharu = page.locator('#tharu-fm-mcr');
     await expect(tharu.locator('.card__status')).toHaveText('Anonymized demo');
     await expect(tharu).toContainText('Internal system');
@@ -27,10 +29,11 @@ test.describe('selected work', () => {
   test('card links: each card opens its case study (R5, R6, R7)', async ({ page }) => {
     await page.goto('/');
     const links = page.locator('#work .card__link');
-    await expect(links).toHaveCount(3);
+    await expect(links).toHaveCount(4);
     await expect(links.nth(0)).toHaveAttribute('href', '/work/sandagiri-trading/');
-    await expect(links.nth(1)).toHaveAttribute('href', '/work/manuja-creator-portfolio/');
-    await expect(links.nth(2)).toHaveAttribute('href', '/work/tharu-fm-mcr/');
+    await expect(links.nth(1)).toHaveAttribute('href', '/work/nexora-gaming-arena/');
+    await expect(links.nth(2)).toHaveAttribute('href', '/work/manuja-creator-portfolio/');
+    await expect(links.nth(3)).toHaveAttribute('href', '/work/tharu-fm-mcr/');
     for (const link of await links.all()) await expect(link).not.toHaveAttribute('target', /.+/);
   });
 
@@ -125,7 +128,7 @@ test.describe('selected work: view-case hover and scroll transitions', () => {
       .evaluate((e) => e.getBoundingClientRect().top + scrollY);
     await page.evaluate((v) => scrollTo(0, v), next);
     await expect.poll(() => opacity('#sandagiri-trading')).toBe(0);
-    expect(await opacity('#manuja-creator-portfolio')).toBe(1);
+    expect(await opacity('#nexora-gaming-arena')).toBe(1);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => opacity('#tharu-fm-mcr')).toBe(1);
   });

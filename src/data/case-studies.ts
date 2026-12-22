@@ -26,9 +26,13 @@
  * viewport, scaled); the employee verified with a signed token via the app's paste fallback, the tablet looked up
  * by code. The pool size is never shown: no totals in the UI, dashboard and admin are cropped partway down the
  * tablet lists, and history only shows the first tablet codes. The internal deployment was not accessed.
+ * Sources (read-only), NEXORA (2026-12-22): the project source and the hosted staging site
+ * (nothing changed). Shown with the client’s permission. Equipment figures: confirmed by the venue. Screenshots: the staging site on 2026-12-22,
+ * with sample guest details; no booking was submitted. Raw captures: artifacts/work/nexora/ (git-ignored).
+ * Not claimed, because they are not in use: online payment, SMS/email messages, and online booking for the VR headsets.
  * `review` lists points for Kelan; it is never rendered.
  */
-import type { Shot } from './projects';
+import { NEXORA_URL, type Shot } from './projects';
 
 export interface CaseStudy {
   slug: string;
@@ -54,6 +58,8 @@ export interface CaseStudy {
   approach: { title: string; body: string }[];
   /** Optional "Design decisions" chapter. */
   decisions?: { title: string; body: string }[];
+  /** Overrides that chapter's label and heading (default "Design decisions"). */
+  decisionsHeading?: { label: string; lead: string; em: string };
   features: { title: string; body: string }[];
   walkthroughIntro: string;
   walkthrough: { shot: Shot; title: string; body: string; path?: string; narrow?: boolean }[];
@@ -258,6 +264,217 @@ export const caseStudies: CaseStudy[] = [
     review: [
       'Admin console screenshots need a demo staff sign-in; not captured (credentials were not opened). Supply screenshots or approve a capture.',
       'No timeline, client quote or outcome is shown: none is recorded.',
+    ],
+  },
+  {
+    slug: 'nexora-gaming-arena',
+    title: 'NEXORA Gaming Arena',
+    category: 'Gaming arena & booking',
+    status: 'Staging demo',
+    statusTone: 'demo',
+    stage: 'dark',
+    summary:
+      'A website and online booking system for NEXORA, a gaming arena in Ragama, Sri Lanka. Players see what the arena offers, choose a free time and reserve their station; the desk runs bookings, stations and members from one admin panel.',
+    liveUrl: NEXORA_URL,
+    linkLabel: 'Open Staging Demo',
+    facts: [
+      { label: 'Role', value: 'Project Lead · Full-Stack Development' },
+      { label: 'Year', value: '2026' },
+      { label: 'Location', value: '110C/1/1, Thewatta Rd, Ragama, Sri Lanka' },
+      { label: 'Built with', value: 'React · Node.js · PostgreSQL' },
+    ],
+    hero: shot(
+      'nexora-home',
+      1000,
+      'NEXORA Gaming Arena homepage: “Now open in Ragama” over a neon-lit room of gaming PCs, with Book Now, Get Directions and Follow on Instagram buttons',
+    ),
+    brief: {
+      lede: 'NEXORA is a gaming arena in Ragama with more than ten setups: three high-end PCs, five PlayStation 5 setups, a car racing simulator, and VR with a Meta Quest headset and PS5 VR.',
+      body: [
+        'The website had to do two jobs. First, announce the arena’s grand opening on 19 December 2026 and show new visitors what they can play, where it is and how to get there. Then, once the doors were open, let them reserve a station without calling ahead.',
+        'Behind it, the arena needed one dependable record of who has which station and when. PlayStation is priced by players and hours, PCs by packages and racing by the minute, and online bookings, walk-ins and phone bookings all compete for the same few stations.',
+      ],
+    },
+    contribution: {
+      title: 'Project Lead · Full-Stack Development',
+      summary:
+        'I led the project and built the NEXORA website and the booking system behind it: the public pages, the booking flow, the API, the database and the admin panel.',
+      items: [
+        'Landing page and motion',
+        'Responsive front end',
+        'Five-step booking flow',
+        'API and business rules',
+        'Database design',
+        'Member accounts',
+        'Admin panel',
+        'Automated testing',
+      ],
+      note: 'The landing page follows visual references prepared for the project. NEXORA supplied the equipment details, prices and booking rules. The room and equipment pictures on the site are concept renders, not photographs of the venue.',
+    },
+    approach: [
+      {
+        title: 'The feel of the arena',
+        body: 'Near-black backgrounds, purple and cyan neon light, and wide italic headings with a chrome finish. Motion is short, and the site shows everything at once to visitors who ask for reduced motion.',
+      },
+      {
+        title: 'Answers first, then booking',
+        body: 'The landing page runs in the order a new visitor asks: what is it, what can I play, what is inside, where is it. Booking, booking status and memberships have their own pages, one tap from the header.',
+      },
+      {
+        title: 'Booking on a phone',
+        body: 'The menu opens full screen with large links. In the booking flow, choices become big tappable tiles, and the Back and Continue buttons stay at the bottom of the screen.',
+      },
+      {
+        title: 'One system for web and desk',
+        body: 'Online bookings, desk bookings, walk-ins and maintenance all go through the same API and the same record of who holds each station, so the website and the front desk always work from the same picture.',
+      },
+    ],
+    decisionsHeading: { label: 'Challenges & decisions', lead: 'Challenges and', em: 'decisions' },
+    decisions: [
+      {
+        title: 'Two people, one station',
+        body: 'Checking for a free time before saving is not enough when two people press the button together. A rule in PostgreSQL itself refuses overlapping reservations for one station, whatever the application does.',
+      },
+      {
+        title: 'Friends who want to play together',
+        body: 'A group can reserve several stations of the same kind at once. They are saved in a single step: every station is booked, or none is, so nobody arrives to find half a booking.',
+      },
+      {
+        title: 'Three ways to charge',
+        body: 'The pricing rules live in code shared by the browser and the server. The customer sees the price as they choose; the server works it out again and refuses a booking whose price no longer matches.',
+      },
+      {
+        title: 'A page that opens on time',
+        body: 'The hero follows Sri Lanka time, wherever the visitor is. It counted down to the grand opening and changes by itself to “Now open” when the moment arrives, without a reload.',
+      },
+    ],
+    features: [
+      {
+        title: 'Gaming experiences',
+        body: 'PS5 multiplayer, high-end PCs, the racing simulator and VR each have a card with what to expect and a direct link into booking.',
+      },
+      {
+        title: 'The arena at a glance',
+        body: 'An equipment board gives the confirmed numbers: more than ten setups, with three PCs, five PlayStation 5 setups, one racing simulator, and VR with Meta Quest and PlayStation VR.',
+      },
+      {
+        title: 'Five-step booking',
+        body: 'Experience, session, time, details, review. PS5, PC and racing can be booked online without an account; the VR headsets are booked by phone for now. Customers pay at the arena, and no payment is taken online.',
+      },
+      {
+        title: 'Live availability',
+        body: 'Start times come from the server, inside the arena’s opening hours, up to 30 days ahead. Each one shows how many stations are still free for the length of session chosen.',
+      },
+      {
+        title: 'Booking status and memberships',
+        body: 'A booking can be looked up with its reference and mobile number. Members have an account for their prepaid PlayStation hours, game credits and referral rewards.',
+      },
+      {
+        title: 'Admin panel',
+        body: 'Staff search and check in bookings, add walk-ins, block a station for maintenance and look after members. Owners also control prices, opening hours, the team and online booking itself, and can see a log of admin actions.',
+      },
+    ],
+    walkthroughIntro:
+      'Captured from the staging site on 22 December 2026: the landing page, the booking flow and the phone layout. The guest details are samples, and no booking was submitted. The admin panel holds customer details, so its screens are not shown.',
+    walkthrough: [
+      {
+        shot: shot(
+          'nexora-experiences',
+          1044,
+          'Experiences section: “Next level gaming experiences” with four cards for PS5 multiplayer, high-end PC gaming, the professional racing simulator and VR gaming',
+        ),
+        title: 'Choose an experience',
+        body: 'Four ways to play, side by side. Each card opens the booking page for that experience.',
+      },
+      {
+        shot: shot(
+          'nexora-arena',
+          1000,
+          'The Arena section: “Inside the NEXORA Arena” with an equipment board listing 10+ gaming setups, 3 high-end gaming PCs, 5 PlayStation 5 setups, 1 racing simulator and VR, beside renders of the room',
+        ),
+        title: 'Inside the arena',
+        body: 'The equipment board states what is really there, using the numbers confirmed by the venue, beside concept renders of the room.',
+      },
+      {
+        shot: shot(
+          'nexora-book-experience',
+          1000,
+          'Booking flow, step 1 of 5: cards for PlayStation 5, PC gaming, the racing simulator and VR gaming with their station counts and starting prices',
+        ),
+        title: 'Start a booking',
+        body: 'Step 1 of 5. Each experience shows its stations and starting price. VR has no online price yet, so its card gives the number to call instead.',
+        path: '/book',
+      },
+      {
+        shot: shot(
+          'nexora-book-time',
+          1044,
+          'Booking flow, step 3 of 5: Thursday 24 December, two stations and a 12:00 PM start selected, with the number of free stations under every start time and a running total of Rs. 2,400',
+        ),
+        title: 'Pick a free time',
+        body: 'Step 3. Every start time shows how many stations are free. This booking is for two stations, and the summary keeps the choices and the total in view.',
+        path: '/book',
+      },
+      {
+        shot: shot(
+          'nexora-book-review',
+          906,
+          'Booking flow, step 5 of 5: “Check and confirm” listing the service, date, time, stations, sample guest details and Rs. 2,400 to pay at NEXORA',
+        ),
+        title: 'Check and confirm',
+        body: 'Step 5. Everything on one card before anything is saved, with a plain statement that payment happens at the arena and not online.',
+        path: '/book',
+      },
+      {
+        shot: shot(
+          'nexora-phones',
+          1092,
+          'Three phone screens side by side: the NEXORA homepage, the full-screen menu, and the booking step for choosing players and duration',
+        ),
+        title: 'On a phone',
+        body: 'Three captures side by side: the homepage, the full-screen menu, and the session step, with the price and the Continue button within reach of a thumb.',
+      },
+      {
+        shot: shot(
+          'nexora-location',
+          867,
+          'Location and contact section: “Find us at Ragama” with the address, phone number and Instagram, beside an illustrated map and storefront',
+        ),
+        title: 'Find the arena',
+        body: 'Address, phone and Instagram beside an illustrated map. “Get directions” opens the address in Google Maps.',
+      },
+    ],
+    tech: [
+      { group: 'Website', items: ['React 19', 'Vite', 'Plain CSS', 'GSAP animation'] },
+      { group: 'API', items: ['Node.js', 'Netlify Functions', 'Scheduled job for no-shows'] },
+      { group: 'Data', items: ['PostgreSQL', 'SQL migrations', 'Database-level overlap rule'] },
+      {
+        group: 'Security',
+        items: ['Staff and owner roles', 'Optional two-step sign-in', 'Rate limits', 'Activity log'],
+      },
+      { group: 'Testing', items: ['Node.js test runner', 'Tests against a real PostgreSQL', 'Browser tests'] },
+      { group: 'Staging hosting', items: ['Netlify', 'Managed PostgreSQL'] },
+    ],
+    hosting: {
+      heading: { label: 'Outcome', lead: 'Outcome and', em: 'next steps' },
+      short: 'Staging site: please don’t send a real booking',
+      text: 'NEXORA has a complete website and a working booking system, from the first look at the arena to the front desk. Both run together on a staging site until the arena has its own domain.',
+      points: [
+        'The link opens the staging site, not the final address.',
+        'Explore the booking flow up to the last step, but please don’t confirm a booking there.',
+        'Online payment and SMS or email messages are not connected. The VR headsets cannot be booked online until their prices are set.',
+        'Next: the arena’s own domain, then online booking for the VR headsets. Online payment and booking messages could follow.',
+      ],
+      note: 'No visitor, booking or revenue figures are shown, because none have been supplied.',
+    },
+    closing: {
+      lead: 'See it',
+      em: 'running',
+      body: 'Explore the arena and walk through the booking flow on the staging demo.',
+    },
+    review: [
+      'Role “Project Lead · Full-Stack Development” (Kelan, 2026-12-22). Design is not claimed: the page follows supplied visual references.',
+      'Replace the address in projects.ts (NEXORA_URL), the status and this page’s outcome text once the permanent domain is live.',
     ],
   },
   {

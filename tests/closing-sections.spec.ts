@@ -33,6 +33,7 @@ test.describe('closing sections', () => {
     await expect(s.locator('.exp__name')).toHaveText([
       'Full-stack developer, freelance',
       'Sandagiri Trading',
+      'NEXORA Gaming Arena',
       'Manuja Creator Portfolio',
       'Tharu FM MCR (demo)',
       'Software Engineering & Computer Science',

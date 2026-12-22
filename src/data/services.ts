@@ -60,6 +60,7 @@ export interface Service {
 }
 
 const SANDAGIRI = { label: 'Sandagiri Trading', href: '/work/sandagiri-trading/' };
+const NEXORA = { label: 'NEXORA Gaming Arena', href: '/work/nexora-gaming-arena/' };
 const MANUJA = { label: 'Manuja Creator Portfolio', href: '/work/manuja-creator-portfolio/' };
 const THARU_MCR = { label: 'Tharu FM MCR (demo)', href: '/work/tharu-fm-mcr/' };
 
@@ -135,7 +136,7 @@ export const services: Service[] = [
       'Integrations such as video hosting and email',
     ],
     builtWith: 'React, Next.js, Node.js, Express, SQL databases',
-    seenIn: [THARU_MCR, SANDAGIRI],
+    seenIn: [THARU_MCR, SANDAGIRI, NEXORA],
     stage: {
       project: 'Tharu FM MCR (demo)',
       tone: 'sky',
@@ -206,7 +207,7 @@ export const services: Service[] = [
       'Automating repeated steps',
     ],
     builtWith: 'React or Next.js with an Express API and SQL database',
-    seenIn: [SANDAGIRI, THARU_MCR],
+    seenIn: [SANDAGIRI, NEXORA, THARU_MCR],
     stage: {
       project: 'Tharu FM MCR (demo)',
       tone: 'sage',
@@ -266,19 +267,19 @@ export const technologies: { name: string; use: string; usedIn?: string }[] = [
   {
     name: 'React',
     use: 'Interfaces and web apps, with Next.js when pages need a server.',
-    usedIn: 'Tharu FM MCR, Manuja, Sandagiri (Next.js)',
+    usedIn: 'Tharu FM MCR, NEXORA, Manuja, Sandagiri (Next.js)',
   },
   { name: 'JavaScript', use: 'The language under all of it, from interface details to build scripts.' },
   {
     name: 'Node.js / Express',
     use: 'APIs, business rules and the jobs that run behind the screen.',
-    usedIn: 'Tharu FM MCR, Sandagiri',
+    usedIn: 'Tharu FM MCR, Sandagiri, NEXORA (Node.js)',
   },
   { name: 'Astro', use: 'Fast, content-led websites that ship little JavaScript.', usedIn: 'This portfolio' },
   {
     name: 'SQLite / PostgreSQL',
     use: 'Chosen by size: local and simple, or relational and shared.',
-    usedIn: 'Tharu FM MCR (SQLite), Sandagiri (PostgreSQL)',
+    usedIn: 'Tharu FM MCR (SQLite), Sandagiri and NEXORA (PostgreSQL)',
   },
 ];
 

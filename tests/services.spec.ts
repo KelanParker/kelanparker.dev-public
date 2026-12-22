@@ -39,7 +39,7 @@ test.describe('services page', () => {
     const hrefs = await page
       .locator('.svd__seen a, .svc__cases a')
       .evaluateAll((a) => [...new Set(a.map((e) => e.getAttribute('href')!))]);
-    expect(hrefs.length).toBe(3);
+    expect(hrefs.length).toBe(4);
     for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
   });
 

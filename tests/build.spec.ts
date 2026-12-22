@@ -43,8 +43,8 @@ test.describe('build output', () => {
     }
   });
 
-  test('publication gate (P2-WORK, R4): the three confirmed projects ship in production, no placeholders', () => {
-    const titles = ['Sandagiri Trading', 'Manuja Creator Portfolio', 'Tharu FM MCR (demo)'];
+  test('publication gate (P2-WORK, R4): the confirmed projects ship in production, no placeholders', () => {
+    const titles = ['Sandagiri Trading', 'NEXORA Gaming Arena', 'Manuja Creator Portfolio', 'Tharu FM MCR (demo)'];
     for (const dir of [DIST, PREVIEW]) {
       const html = readFileSync(join(dir, 'index.html'), 'utf8');
       const at = titles.map((t) => html.indexOf(t));
@@ -63,6 +63,7 @@ test.describe('build output', () => {
     const studies = {
       'sandagiri-trading': 'https://sandagiri-web.onrender.com/',
       'manuja-creator-portfolio': 'https://filmyingx.online/',
+      'nexora-gaming-arena': 'https://nexora-staging-demo.netlify.app/',
     };
     for (const dir of [DIST, PREVIEW]) {
       for (const [slug, live] of Object.entries(studies)) {
@@ -77,6 +78,7 @@ test.describe('build output', () => {
         .sort();
       expect(pages).toEqual([
         'work/manuja-creator-portfolio/index.html',
+        'work/nexora-gaming-arena/index.html',
         'work/sandagiri-trading/index.html',
         'work/tharu-fm-mcr/index.html',
       ]);
@@ -143,7 +145,7 @@ test.describe('build output', () => {
   test('production domain (Kelan, 2026-12-10): canonical, social URLs, sitemap and robots.txt', () => {
     const SITE = 'https://kelanparker.dev';
     const pages = listFiles(DIST).filter((f) => f.endsWith('index.html'));
-    expect(pages.length).toBe(5);
+    expect(pages.length).toBe(6);
     for (const f of listFiles(DIST).filter((f) => /\.(html|xml|txt)$/.test(f))) {
       expect(readFileSync(join(DIST, f), 'utf8'), f).not.toContain('example.com');
     }

@@ -39,7 +39,13 @@ const chapters = (
     { id: 'brief', label: 'The brief', lead: 'The', em: 'brief' },
     study.contribution && { id: 'role', label: 'My role', lead: 'My', em: 'role' },
     { id: 'approach', label: 'My approach', lead: 'My', em: 'approach' },
-    study.decisions && { id: 'decisions', label: 'Design decisions', lead: 'Design', em: 'decisions' },
+    study.decisions && {
+      id: 'decisions',
+      label: 'Design decisions',
+      lead: 'Design',
+      em: 'decisions',
+      ...study.decisionsHeading,
+    },
     { id: 'features', label: 'Key features', lead: 'Key', em: 'features' },
     { id: 'walkthrough', label: 'Walkthrough', lead: 'A visual', em: 'walkthrough' },
     { id: 'technical', label: 'Technical', lead: 'Technical', em: 'implementation' },
@@ -630,8 +636,10 @@ const total2 = chapters.length;
       align-self: end;
     }
 
+    /* minmax(0, …): a long address in a screenshot frame is shortened, never widens the page. */
     .cs-walk__list {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-block);
       margin: 0;
       padding: 0;
@@ -646,6 +654,7 @@ const total2 = chapters.length;
 
     .cs-walk__fig {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--sp-5);
       margin: 0;
     }

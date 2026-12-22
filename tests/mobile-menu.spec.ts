@@ -6,7 +6,14 @@ import { expect, test, type Page } from '@playwright/test';
  * inherit it, so its links and Close button could not be tapped or clicked on these pages.
  */
 
-const PAGES = ['/', '/services/', '/work/sandagiri-trading/', '/work/manuja-creator-portfolio/', '/work/tharu-fm-mcr/'];
+const PAGES = [
+  '/',
+  '/services/',
+  '/work/sandagiri-trading/',
+  '/work/manuja-creator-portfolio/',
+  '/work/tharu-fm-mcr/',
+  '/work/nexora-gaming-arena/',
+];
 
 const menu = (page: Page) => page.locator('dialog#mobile-menu');
 const opener = (page: Page) => page.locator('[data-menu-open]:visible').first();

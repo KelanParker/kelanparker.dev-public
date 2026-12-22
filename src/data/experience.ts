@@ -2,10 +2,10 @@
  * Experience & stack (docs/02 §8; rebuilt 2026-12-09). Facts only, each traceable:
  * - Role: `site.role` (confirmed 2026-12-08) and freelance status (`site.availability`).
  * - Projects and roles: `projects.ts` / `case-studies.ts` (Sandagiri: solo designer & full-stack developer;
- *   Manuja: web design & development; Tharu FM MCR (demo): developer).
+ *   Manuja: web design & development; Tharu FM MCR (demo): developer; NEXORA: project lead, full-stack development).
  * - Education: Kelan, 2026-12-09 ("Software Engineering and Computer Science undergraduate at SLIIT"); dates 2024 – present
  *   (CV, approved by Kelan 2026-12-11; the only date in this list). Official degree title: NEEDS USER CONFIRMATION.
- * - Stack: the `tech` lists of the three case studies, this site's package.json, and the technologies Kelan
+ * - Stack: the `tech` lists of the case studies, this site's package.json, and the technologies Kelan
  *   named in his service descriptions. Evidence-only since 2026-12-10: MongoDB, WordPress and Elementor were
  *   removed (no portfolio project shows them); re-add only once Kelan confirms active use.
  * No dates, employers, titles or certifications are stated: none are confirmed.
@@ -33,6 +33,12 @@ export const cv: CvRow[] = [
     title: 'Sandagiri Trading',
     body: 'Solo designer and full-stack developer: a website and booking platform for a car-care business with two branches.',
     href: '/work/sandagiri-trading/',
+  },
+  {
+    label: '',
+    title: 'NEXORA Gaming Arena',
+    body: 'Project lead and full-stack development: a website, booking system and admin panel for a gaming arena in Ragama.',
+    href: '/work/nexora-gaming-arena/',
   },
   {
     label: '',

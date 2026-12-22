@@ -1,7 +1,7 @@
 /**
  * About (docs/02 §7; rebuilt 2026-12-09). APPROVED COPY (Kelan, 2026-12-10) in Kelan's voice, built only from confirmed facts:
  * name, role (site.ts), freelance + availability (site.ts), SLIIT Software Engineering & Computer Science
- * undergraduate (Kelan, 2026-12-09), and the three portfolio projects (projects.ts).
+ * undergraduate (Kelan, 2026-12-09), and the portfolio projects (projects.ts).
  * Portrait: Kelan's approved photo (supplied 2026-12-09 as kelan-portrait.webp, a 1254px
  * square PNG; original now in artifacts/private/, not deployed), encoded to AVIF + WebP at 600/900/1254 in public/images/about/. Null shows the placeholder.
  */
