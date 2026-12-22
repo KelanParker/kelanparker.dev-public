@@ -101,7 +101,7 @@ export const services: Service[] = [
       'Reviewed with you in the browser',
     ],
     builtWith: 'Designed in the browser; built with React, Next.js or Astro',
-    seenIn: [MANUJA, SANDAGIRI],
+    seenIn: [SANDAGIRI, MANUJA],
     stage: {
       project: 'Manuja Creator Portfolio',
       tone: 'rose',
@@ -136,7 +136,7 @@ export const services: Service[] = [
       'Integrations such as video hosting and email',
     ],
     builtWith: 'React, Next.js, Node.js, Express, SQL databases',
-    seenIn: [THARU_MCR, SANDAGIRI, NEXORA],
+    seenIn: [NEXORA, SANDAGIRI, THARU_MCR],
     stage: {
       project: 'Tharu FM MCR (demo)',
       tone: 'sky',
@@ -207,7 +207,7 @@ export const services: Service[] = [
       'Automating repeated steps',
     ],
     builtWith: 'React or Next.js with an Express API and SQL database',
-    seenIn: [SANDAGIRI, NEXORA, THARU_MCR],
+    seenIn: [NEXORA, SANDAGIRI, THARU_MCR],
     stage: {
       project: 'Tharu FM MCR (demo)',
       tone: 'sage',
@@ -242,7 +242,7 @@ export const services: Service[] = [
       'Improvements after launch',
     ],
     builtWith: 'Render, Neon, Netlify, or the client’s own environment',
-    seenIn: [MANUJA, SANDAGIRI, THARU_MCR],
+    seenIn: [SANDAGIRI, MANUJA, THARU_MCR],
     stage: {
       project: 'From the case studies',
       tone: 'ink',
@@ -267,19 +267,19 @@ export const technologies: { name: string; use: string; usedIn?: string }[] = [
   {
     name: 'React',
     use: 'Interfaces and web apps, with Next.js when pages need a server.',
-    usedIn: 'Tharu FM MCR, NEXORA, Manuja, Sandagiri (Next.js)',
+    usedIn: 'NEXORA, Sandagiri (Next.js), Manuja, Tharu FM MCR',
   },
   { name: 'JavaScript', use: 'The language under all of it, from interface details to build scripts.' },
   {
     name: 'Node.js / Express',
     use: 'APIs, business rules and the jobs that run behind the screen.',
-    usedIn: 'Tharu FM MCR, Sandagiri, NEXORA (Node.js)',
+    usedIn: 'NEXORA (Node.js), Sandagiri, Tharu FM MCR',
   },
   { name: 'Astro', use: 'Fast, content-led websites that ship little JavaScript.', usedIn: 'This portfolio' },
   {
     name: 'SQLite / PostgreSQL',
     use: 'Chosen by size: local and simple, or relational and shared.',
-    usedIn: 'Tharu FM MCR (SQLite), Sandagiri and NEXORA (PostgreSQL)',
+    usedIn: 'NEXORA and Sandagiri (PostgreSQL), Tharu FM MCR (SQLite)',
   },
 ];
 

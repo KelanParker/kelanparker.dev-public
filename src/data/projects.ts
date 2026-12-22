@@ -1,5 +1,5 @@
 /**
- * Selected work (R4, 2026-12-08; NEXORA added 2026-12-22). Four projects, confirmed by Kelan, in this order.
+ * Selected work (R4, 2026-12-08; NEXORA added 2026-12-22). Four projects, confirmed by Kelan; `order` sets their position.
  *
  * Every statement below comes from the project's own records (read-only):
  * - Sandagiri: the project README and documentation (demo acceptance, infrastructure and business
@@ -7,7 +7,7 @@
  * - Manuja: the project README and notes, and the live site.
  * - Tharu FM MCR (demo) (R7, updated 2026-12-09): the current application, an internal MCR system; screenshots from its
  *   anonymized demo environment (see data/case-studies.ts).
- * - NEXORA: the project source, and the hosted staging site (captured 2026-12-22, no booking submitted).
+ * - NEXORA: the project source, and the hosted portfolio demo (captured 2026-12-22, online bookings disabled).
  * Screenshots are genuine captures (2026-12-08), in public/images/work/.
  * Nothing here is invented: no clients, metrics, outcomes or testimonials beyond those records.
  *
@@ -50,7 +50,7 @@ export interface Project {
   review?: string[];
 }
 
-/** NEXORA staging demo: the only place its address is stored. Replace it here once the client has a domain. */
+/** NEXORA portfolio demo (online bookings disabled): the only place its address is stored. The real booking website is separate. */
 export const NEXORA_URL = 'https://nexora-staging-demo.netlify.app/';
 
 const shot = (base: string, widths: number[], width: number, height: number, alt: string): Shot => ({
@@ -98,7 +98,7 @@ export const projects: Project[] = [
       ),
     },
     theme: 'light',
-    order: 1,
+    order: 2,
     review: [
       'The hosted site is a public demonstration (its banner: “not for real bookings”), so the card says “Public demo”, not live production.',
       'The card opens the case study (/work/sandagiri-trading/); the demo URL is linked from that page, which explains the Render wake-up delay.',
@@ -109,18 +109,18 @@ export const projects: Project[] = [
     title: 'NEXORA Gaming Arena',
     publication: 'approved',
     category: 'Gaming arena & booking',
-    status: { label: 'Staging demo', tone: 'demo' },
+    status: { label: 'Portfolio demo', tone: 'demo' },
     subtitle: 'PS5, PC, racing & VR · Ragama, Sri Lanka',
     summary:
-      'A website and online booking system for a gaming arena in Ragama. Players see the setups, pick a free time and reserve a station; the desk runs the day from an admin panel.',
+      'A gaming arena platform with an interactive experience catalogue, a responsive booking journey, pricing calculations and an administration interface. Online bookings are disabled in the demo.',
     features: [
-      'Five-step booking with live free times for each station',
-      'Several stations booked together, or not at all',
+      'Five-step booking journey with free times and prices',
+      'Overlapping reservations refused by the database itself',
       'Admin panel for bookings, stations, members and prices',
     ],
     stack: ['React', 'Vite', 'PostgreSQL', 'Netlify'],
     figure: { value: '10+', caption: 'Gaming setups in one arena' },
-    link: { label: 'Open the staging demo', href: NEXORA_URL },
+    link: { label: 'Open the portfolio demo', href: NEXORA_URL },
     caseStudy: '/work/nexora-gaming-arena/',
     media: {
       kind: 'shots',
@@ -129,19 +129,21 @@ export const projects: Project[] = [
         [800, 1200, 1600],
         1600,
         1000,
-        'NEXORA Gaming Arena homepage: “Now open in Ragama” over a neon-lit room of gaming PCs',
+        'NEXORA Gaming Arena homepage: “Now open in Ragama” over a neon-lit room of gaming PCs, with the portfolio demo notice',
       ),
       inset: shot(
         'nexora-booking',
         [480, 760],
         760,
         387,
-        'Booking flow, step 3 of 5: choosing a date, how many stations to reserve and a free start time',
+        'Booking journey, step 3 of 5: choosing a date, a number of stations and a free start time',
       ),
     },
     theme: 'dark',
-    order: 2,
-    review: ['Staging address, not the final domain: change NEXORA_URL when the client has one.'],
+    order: 1,
+    review: [
+      'Portfolio demo with online bookings disabled. The production booking website is separate and not finished.',
+    ],
   },
   {
     slug: 'manuja-creator-portfolio',

@@ -32,8 +32,8 @@ test.describe('closing sections', () => {
     const s = page.locator('section.exp');
     await expect(s.locator('.exp__name')).toHaveText([
       'Full-stack developer, freelance',
-      'Sandagiri Trading',
       'NEXORA Gaming Arena',
+      'Sandagiri Trading',
       'Manuja Creator Portfolio',
       'Tharu FM MCR (demo)',
       'Software Engineering & Computer Science',

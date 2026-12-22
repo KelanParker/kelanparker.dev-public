@@ -30,15 +30,15 @@ export const cv: CvRow[] = [
   },
   {
     label: 'Projects',
-    title: 'Sandagiri Trading',
-    body: 'Solo designer and full-stack developer: a website and booking platform for a car-care business with two branches.',
-    href: '/work/sandagiri-trading/',
+    title: 'NEXORA Gaming Arena',
+    body: 'Project lead and full-stack development: a website, booking system and admin panel for a gaming arena in Ragama, shown as a portfolio demo.',
+    href: '/work/nexora-gaming-arena/',
   },
   {
     label: '',
-    title: 'NEXORA Gaming Arena',
-    body: 'Project lead and full-stack development: a website, booking system and admin panel for a gaming arena in Ragama.',
-    href: '/work/nexora-gaming-arena/',
+    title: 'Sandagiri Trading',
+    body: 'Solo designer and full-stack developer: a website and booking platform for a car-care business with two branches.',
+    href: '/work/sandagiri-trading/',
   },
   {
     label: '',

@@ -44,7 +44,7 @@ test.describe('build output', () => {
   });
 
   test('publication gate (P2-WORK, R4): the confirmed projects ship in production, no placeholders', () => {
-    const titles = ['Sandagiri Trading', 'NEXORA Gaming Arena', 'Manuja Creator Portfolio', 'Tharu FM MCR (demo)'];
+    const titles = ['NEXORA Gaming Arena', 'Sandagiri Trading', 'Manuja Creator Portfolio', 'Tharu FM MCR (demo)'];
     for (const dir of [DIST, PREVIEW]) {
       const html = readFileSync(join(dir, 'index.html'), 'utf8');
       const at = titles.map((t) => html.indexOf(t));

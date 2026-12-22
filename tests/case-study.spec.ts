@@ -33,8 +33,8 @@ const STUDIES = [
     slug: 'nexora-gaming-arena',
     title: 'NEXORA Gaming Arena',
     live: 'https://nexora-staging-demo.netlify.app/',
-    linkName: 'Open Staging Demo',
-    status: 'Staging demo',
+    linkName: 'Open Portfolio Demo',
+    status: 'Portfolio demo',
     role: 'Project Lead · Full-Stack Development',
     images: 8,
     h2: [
@@ -130,11 +130,11 @@ test.describe('selected work → case studies', () => {
   test('the whole card is a target: clicking the screenshot opens the case study', async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium-desktop', 'pointer geometry checked once');
     await page.goto('/');
-    const img = page.locator('#sandagiri-trading .card__shot');
+    const img = page.locator('#nexora-gaming-arena .card__shot');
     await img.scrollIntoViewIfNeeded();
     const box = (await img.boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(page).toHaveURL(/\/work\/sandagiri-trading\/$/);
+    await expect(page).toHaveURL(/\/work\/nexora-gaming-arena\/$/);
   });
 });
 
@@ -251,17 +251,25 @@ test.describe('case study: Sandagiri hosting note', () => {
   });
 });
 
-test.describe('case study: NEXORA staging note', () => {
-  test('confirmed equipment only, labelled as staging, nothing unfinished presented as working', async ({ page }) => {
+test.describe('case study: NEXORA demo note', () => {
+  test('confirmed equipment only, bookings stated as disabled, nothing unfinished presented as working', async ({
+    page,
+  }) => {
     await page.goto('/work/nexora-gaming-arena/');
     await expect(page.locator('#brief')).toContainText(
       'more than ten setups: three high-end PCs, five PlayStation 5 setups, a car racing simulator, and VR with a Meta Quest headset and PS5 VR',
     );
     await expect(page.locator('.cs-intro__wake')).toHaveAttribute('href', '#hosting');
     const note = page.locator('#hosting');
-    await expect(note).toContainText('The link opens the staging site, not the final address.');
-    await expect(note).toContainText('Online payment and SMS or email messages are not connected.');
-    await expect(note).toContainText('The VR headsets cannot be booked online until their prices are set.');
+    await expect(page.locator('.cs-intro__wake')).toContainText('online bookings are disabled');
+    await expect(note).toContainText('it does not accept customers or process real reservations');
+    await expect(note).toContainText('Visitors cannot submit real bookings through the portfolio demo.');
+    await expect(note).toContainText('isolated demonstration database');
+    await expect(note).toContainText('Online payment and SMS or email messages are not connected');
+    await expect(note).toContainText('the VR headsets have no online price yet');
+    await expect(note).toContainText('separate, future deliverable and is not finished');
+    // The wording from before online bookings were disabled must not come back.
+    await expect(page.locator('main')).not.toContainText(/staging (site|demo)|don’t (send|confirm)/i);
     // Visitors are never pointed at the staff sign-in.
     expect(await page.content()).not.toMatch(/\/admin\b/);
     await expect(page.locator('main a[href*="github.com"]')).toHaveCount(0);
