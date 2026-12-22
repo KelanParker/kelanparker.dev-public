@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers: upload the static Astro build as it is. Without this file Cloudflare configures the
+  // project itself on every deploy and installs the newest Astro adapter, which this static site does not need.
+  "name": "kelanparker-dev",
+  "compatibility_date": "2026-12-11",
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+}
