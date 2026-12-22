@@ -77,6 +77,54 @@ test.describe('mobile menu on a touch phone (all pages)', () => {
   }
 });
 
+/** Regression (2026-12-22): the unwrapped availability line pushed Close past the screen edge below ~395px. */
+test.describe('the open menu fits narrow phones', () => {
+  for (const width of [320, 360, 375, 390, 395, 414, 430]) {
+    test(`${width}px: no horizontal overflow; Close is fully on screen and works by mouse and keyboard`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 780 });
+      // The menu sits inside the hero on the homepage and inside the header on every other page.
+      for (const path of ['/', '/work/nexora-gaming-arena/']) {
+        await load(page, path);
+        const close = menu(page).locator('[data-menu-close]');
+
+        await opener(page).click();
+        await expect(menu(page)).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        const outside = await menu(page).evaluate(
+          (dlg, w) =>
+            [dlg, ...dlg.querySelectorAll('*')]
+              .filter((el) => {
+                const r = el.getBoundingClientRect();
+                return r.left < -0.5 || r.right > w + 0.5;
+              })
+              .map((el) => el.outerHTML.slice(0, 60)),
+          width,
+        );
+        expect(outside, path).toEqual([]);
+        expect(await menu(page).evaluate((dlg) => dlg.scrollWidth - dlg.clientWidth), path).toBeLessThanOrEqual(0);
+        await expect(close).toBeInViewport({ ratio: 1 });
+        expect(await hitTestable(page)).toEqual([]);
+        await close.click();
+        await expect(menu(page)).toBeHidden();
+
+        await opener(page).focus();
+        await page.keyboard.press('Enter');
+        await expect(menu(page)).toBeVisible();
+        await close.focus();
+        await page.keyboard.press('Enter');
+        await expect(menu(page)).toBeHidden();
+        await expect(opener(page)).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(menu(page)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(menu(page)).toBeHidden();
+      }
+    });
+  }
+});
+
 test.describe('mobile menu with a mouse at 768px (all pages)', () => {
   test.use({ viewport: { width: 768, height: 1024 } });
   test.beforeEach(({}, info) => {
