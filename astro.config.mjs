@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import excludePrivateAssets from './integrations/exclude-private-assets.ts';
 import styleguide from './integrations/styleguide.ts';
 
 /**
@@ -23,6 +24,7 @@ export default defineConfig({
   output: 'static',
   integrations: [
     styleguide(),
+    excludePrivateAssets(),
     mdx(),
     sitemap({
       // Belt and braces: never list the styleguide, even in preview builds.

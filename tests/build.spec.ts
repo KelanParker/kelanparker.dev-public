@@ -34,6 +34,21 @@ test.describe('build output', () => {
     }
   });
 
+  test('the private poster files are in neither build, by name or by content', () => {
+    const isPoster = (f: string) => f.includes('manuja-posters-redacted');
+    const sha = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
+    // The originals exist only on Kelan's machine; elsewhere only the names can be checked.
+    const source = join(ROOT, 'public');
+    const hashes = new Set(
+      listFiles(source)
+        .filter(isPoster)
+        .map((f) => sha(join(source, f))),
+    );
+    for (const dir of [DIST, PREVIEW]) {
+      expect(listFiles(dir).filter((f) => isPoster(f) || hashes.has(sha(join(dir, f))))).toEqual([]);
+    }
+  });
+
   test('preview build contains /styleguide, marked noindex and excluded from any sitemap', () => {
     expect(existsSync(PREVIEW), 'run `npm run build:preview` first').toBe(true);
     const html = readFileSync(join(PREVIEW, 'styleguide', 'index.html'), 'utf8');

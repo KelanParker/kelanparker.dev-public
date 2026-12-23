@@ -56,7 +56,7 @@ const STUDIES = [
     live: 'https://filmyingx.online/',
     status: 'Live',
     role: 'Web designer & developer',
-    images: 6,
+    images: 8,
     h2: [
       'The brief',
       'My role',

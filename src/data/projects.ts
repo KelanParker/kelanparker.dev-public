@@ -44,7 +44,8 @@ export interface Project {
   frameHost?: string;
   /** Internal case study (R5): the card links here instead of to the external site. */
   caseStudy?: string;
-  media: { kind: 'shots'; main: Shot; inset: Shot } | { kind: 'concept'; caption: string };
+  /** `insetRight`: moves the inset to the right corner when the main shot's own title sits bottom left. */
+  media: { kind: 'shots'; main: Shot; inset: Shot; insetRight?: boolean } | { kind: 'concept'; caption: string };
   theme: Theme;
   order: number;
   review?: string[];
@@ -165,11 +166,11 @@ export const projects: Project[] = [
     media: {
       kind: 'shots',
       main: shot(
-        'manuja-portfolio-films',
+        'manuja-portfolio-home',
         [800, 1200, 1600],
         1600,
         1000,
-        'Short films index on Manuja’s site: five numbered titles in large condensed capitals',
+        'Manuja’s homepage: his name in very large capitals over a portrait of him holding a camera',
       ),
       inset: shot(
         'manuja-portfolio-contact-card',
@@ -178,6 +179,7 @@ export const projects: Project[] = [
         388,
         'Contact panel with the heading “Have a story to tell?”',
       ),
+      insetRight: true,
     },
     theme: 'dark',
     order: 3,

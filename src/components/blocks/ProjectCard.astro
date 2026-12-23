@@ -139,7 +139,7 @@ const tablets = [
             />
           </picture>
         </figure>
-        <picture class="card__inset">
+        <picture class:list={['card__inset', { 'card__inset--right': project.media.insetRight }]}>
           <source type="image/avif" srcset={srcset(project.media.inset, 'avif')} sizes="22vw" />
           <source type="image/webp" srcset={srcset(project.media.inset, 'webp')} sizes="22vw" />
           <img
@@ -735,6 +735,13 @@ const tablets = [
         box-shadow:
           0 0 0 1px rgb(17 19 24 / 0.08),
           0 20px 40px -16px rgb(17 19 24 / 0.45);
+      }
+
+      /* Narrower too, so it starts to the right of the main shot's title. */
+      .card__inset--right {
+        right: 3%;
+        left: auto;
+        width: 36%;
       }
 
       .card__inset img {

@@ -17,9 +17,11 @@
  * statement (04 Dec 2026; nothing financial is used), and the live site and its published bundle (React 19,
  * Lenis, HLS from Bunny's CDN, Supabase, /.netlify/functions/contact). The production repository is private and
  * not on this machine. Screenshots: the redesigned live site on 2026-12-23, at 1440×900, 390×844 and 390×700.
- * Netlify's "Powered by" badge was blocked, and Manuja's phone number and email are masked. No permission is on
- * record for the portraits, reels (people, brands), film stills and artwork, or posters: never show them until it
- * is. Raw captures: artifacts/work/manuja/2026-12-23-safe/ (git-ignored).
+ * Netlify's "Powered by" badge was blocked, and Manuja's phone number and email are masked. Permission
+ * covers the homepage hero screenshot only, with its portrait and small film still (Kelan confirmed, 2026-12-23).
+ * None is on record for other portraits, reels (people, brands), film stills and artwork, or posters: never show
+ * them until it is. The studio dashboard was captured signed in, with the account's email address masked.
+ * Raw captures: artifacts/work/manuja/2026-12-23-safe/ and 2026-12-23-dashboard/ (git-ignored).
  * Sources (read-only), Tharu FM MCR (demo) (updated 2026-12-09): the current version of the original application's
  * local source (client/server package.json, routes, db.js), running locally in its own
  * anonymized demo environment (fictional THARU channels incl. "THARU 4", THR-xxx staff, one shared tablet pool with
@@ -488,9 +490,9 @@ export const caseStudies: CaseStudy[] = [
       { label: 'Built with', value: 'React · Supabase · Bunny Stream' },
     ],
     hero: shot(
-      'manuja-portfolio-films',
+      'manuja-portfolio-home',
       1000,
-      'Short films index on Manuja’s site: five numbered titles in large condensed capitals, each with its runtime and resolution',
+      'Manuja’s homepage: his name in very large capitals over a portrait of him holding a camera, with a short introduction and a “Now showing” film card',
     ),
     brief: {
       lede: 'Manuja is an independent filmmaker and video editor. The portfolio needed to feel like the work itself, cinematic and dark, with every film and edit watchable without leaving the site.',
@@ -578,8 +580,17 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     walkthroughIntro:
-      'Captured from the redesigned live site on 23 December 2026. The screenshots show the interface; Manuja’s portraits, film stills, client reels and posters are described here but not reproduced.',
+      'Captured from the redesigned live site on 23 December 2026. The screenshots show the interface; Manuja’s client reels and posters are described here but not reproduced.',
     walkthrough: [
+      {
+        shot: shot(
+          'manuja-portfolio-films',
+          1000,
+          'Short films index on Manuja’s site: five numbered titles in large condensed capitals, each with its runtime and resolution',
+        ),
+        title: 'Short films as title cards',
+        body: 'Five films in a numbered list, each set in large condensed capitals with its runtime and resolution. Each title opens that film’s own page.',
+      },
       {
         shot: shot(
           'manuja-portfolio-film-page',
@@ -623,9 +634,19 @@ export const caseStudies: CaseStudy[] = [
       {
         shot: shot('manuja-portfolio-admin', 1000, 'Studio admin sign-in page with email and password fields'),
         title: 'Studio admin',
-        body: 'The owner signs in to manage the media library. The library, upload and poster screens sit behind this sign-in and are not shown here.',
+        body: 'The owner signs in to manage the media library. Everything else in the studio sits behind this sign-in.',
         path: '/admin',
         narrow: true,
+      },
+      {
+        shot: shot(
+          'manuja-portfolio-dashboard',
+          750,
+          'Studio admin dashboard: totals for projects, published and drafts, a row of video status counts, a “Needs attention” panel and a list of recent activity',
+        ),
+        title: 'The production dashboard',
+        body: 'The first screen after signing in counts projects, published work and drafts, and shows the state of every video: live on Bunny Stream, ready, processing or failed. Anything that needs attention is listed beside recent activity, and the menu leads to projects, the video library, poster designs, categories and settings. The account’s email address is hidden in this capture.',
+        path: '/admin',
       },
     ],
     tech: [
@@ -639,7 +660,7 @@ export const caseStudies: CaseStudy[] = [
     review: [
       'Role reads “Web design & development” (the project statement’s scope: design and development). If you worked alone, as on Sandagiri, it can say “Solo designer & developer”.',
       'Test counts removed from the page (Kelan, 2026-12-10): developer metrics are not shown as outcomes.',
-      'Redesign (2026-12-23): the studio admin, Resend and automated testing could not be checked from outside; their wording is carried over from the first version.',
+      'Redesign (2026-12-23): the dashboard overview was checked signed in; the other admin screens, Resend and automated testing were not; their wording is carried over from the first version.',
     ],
   },
   {

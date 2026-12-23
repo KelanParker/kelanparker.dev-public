@@ -17,13 +17,16 @@ test.describe('process', () => {
     await expect(s).not.toContainText(/\bweeks?\b|\bdays?\b|\bmonths?\b|\[Duration\]|\[Ongoing\]/i);
   });
 
-  test('photo cards use genuine assets: the portrait and the live Manuja home page', async ({ page }) => {
+  test('photo cards use genuine assets: the portrait and the live Manuja short films index', async ({ page }) => {
     await page.goto('/');
     const discover = page.locator('.pc--discover img');
     const launch = page.locator('.pc--launch img');
     await expect(discover).toHaveAttribute('src', /\/images\/hero\/kelan-portrait-/);
     await expect(launch).toHaveAttribute('src', /\/images\/work\/manuja-portfolio-films-/);
-    await expect(launch).toHaveAttribute('alt', 'The live Manuja Creator home page');
+    await expect(launch).toHaveAttribute(
+      'alt',
+      'Short films index on Manuja’s live site, with film titles in large condensed capitals',
+    );
     for (const img of [discover, launch]) {
       await img.scrollIntoViewIfNeeded();
       await expect
