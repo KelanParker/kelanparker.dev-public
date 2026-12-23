@@ -36,16 +36,15 @@ test.describe('capabilities', () => {
     await expect(s.locator('.caps__details')).toHaveCount(0);
   });
 
-  test('stages use real project captures (or sourced facts) only', async ({ page }) => {
+  test('stages use real project captures only, and every stage has some', async ({ page }) => {
     await page.goto('/');
     const srcs = await page
       .locator('.caps__dock img')
       .evaluateAll((els) => els.map((e) => (e as HTMLImageElement).getAttribute('src')!));
     expect(srcs.length).toBeGreaterThan(8);
     for (const src of srcs) expect(src).toMatch(/^\/images\/work\//);
-    // Developer test counts are not shown as outcomes (Kelan, 2026-12-10): the care stage lists facts only.
-    await expect(page.locator('.caps__dock .stage__lead')).toHaveCount(0);
-    await expect(page.locator('.caps__dock .stage__rows div')).toHaveCount(3);
+    for (const shot of await page.locator('.caps__shot').all())
+      expect(await shot.locator('img').count()).toBeGreaterThan(1);
   });
 });
 
@@ -121,7 +120,7 @@ test.describe('capabilities desktop (≥ 900px)', () => {
 
   test('every page column runs off the bottom of its stage (no empty band)', async ({ page }) => {
     await toList(page);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < TITLES.length; i++) {
       await page.locator('.caps__row').nth(i).hover();
       await page.waitForTimeout(950);
       const shot = page.locator('.caps__shot').nth(i);

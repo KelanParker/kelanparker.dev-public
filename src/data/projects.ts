@@ -8,7 +8,7 @@
  * - Tharu FM MCR (demo) (R7, updated 2026-12-09): the current application, an internal MCR system; screenshots from its
  *   anonymized demo environment (see data/case-studies.ts).
  * - NEXORA: the project source, and the hosted portfolio demo (captured 2026-12-22, online bookings disabled).
- * - Pasan Mahela: the project source and the live client preview (not launched; album artwork blurred, see case-studies.ts).
+ * - Pasan Mahela: the project source and the live site (before its public launch; album artwork blurred, see case-studies.ts).
  * Screenshots are genuine captures (2026-12-08; Manuja 2026-12-23), in public/images/work/.
  * Nothing here is invented: no clients, metrics, outcomes or testimonials beyond those records.
  *
@@ -55,8 +55,8 @@ export interface Project {
 /** NEXORA portfolio demo (online bookings disabled): the only place its address is stored. The real booking website is separate. */
 export const NEXORA_URL = 'https://nexora-staging-demo.netlify.app/';
 
-/** Pasan Mahela client preview: temporary address until the final domain is chosen. */
-export const PASAN_URL = 'https://pasan-mahela.netlify.app/';
+/** Pasan Mahela's website. The private admin panel has its own address, which is never published here. */
+export const PASAN_URL = 'https://pasanmusic.com/';
 
 const shot = (base: string, widths: number[], width: number, height: number, alt: string): Shot => ({
   base: `/images/work/${base}`,
@@ -235,17 +235,17 @@ export const projects: Project[] = [
     title: 'Pasan Mahela',
     publication: 'approved',
     category: 'Music producer website',
-    status: { label: 'Client preview', tone: 'demo' },
-    subtitle: 'Music Producer Portfolio',
+    status: { label: 'Live, pre-launch', tone: 'demo' },
+    subtitle: 'Music producer, Sri Lanka · pasanmusic.com',
     summary:
-      'A music-first digital portfolio with Spotify productions, an interactive player and a premium visual identity.',
+      'A full music website for a Sri Lankan producer, with an interactive player, his Spotify catalogue and listener reviews, plus a private admin panel so he can run it himself.',
     features: [
-      'Player that opens under the chosen song, coloured by its cover',
-      'Spotify playback through the site’s own controls and timeline',
-      'Catalogue of 13 releases with year filters the player follows',
+      'Spotify player that opens under the chosen song, coloured by its cover',
+      'Listener reviews that appear only once the client approves them',
+      'Admin panel for songs, commercials and reviews, no code needed',
     ],
-    stack: ['Astro', 'TypeScript', 'GSAP', 'Spotify iFrame API'],
-    link: { label: 'View the client preview', href: PASAN_URL },
+    stack: ['Astro', 'TypeScript', 'Supabase', 'Netlify'],
+    link: { label: 'Visit the site', href: PASAN_URL },
     caseStudy: '/work/pasan-mahela/',
     media: {
       kind: 'shots',
@@ -267,7 +267,9 @@ export const projects: Project[] = [
     },
     theme: 'dark',
     order: 5,
-    review: ['Client preview, not launched. Approvals still open: see the case study’s review notes.'],
+    review: [
+      'Live on its own domain, but not publicly launched (hidden from search). Approvals still open: see the case study’s review notes.',
+    ],
   },
 ];
 

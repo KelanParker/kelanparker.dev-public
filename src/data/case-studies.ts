@@ -40,7 +40,10 @@
  * Screenshots: that preview on 2026-12-23. Every image request was replaced by a heavily blurred copy during capture,
  * because permission to reproduce the album artwork is not on record; Netlify's badge was hidden. The About portrait
  * and the empty commercial section are not shown. Raw captures: artifacts/work/pasan-mahela/ (git-ignored).
- * Not claimed: a launch, form delivery, commercial work, or playback of his own audio files (built, no files yet).
+ * Not claimed: a finished launch, form delivery, commercial work, or playback of his own audio files (built, no files yet).
+ * Updated the same day for the site at pasanmusic.com: listener reviews, the admin panel and Supabase, checked in the
+ * source, its database migration and the live page. The admin panel is private: its address and screens are never shown.
+ * The five listener reviews on the live site are placeholders: never present them as testimonials.
  * `review` lists points for Kelan; it is never rendered.
  */
 import { NEXORA_URL, PASAN_URL, type Shot } from './projects';
@@ -846,20 +849,19 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'pasan-mahela',
-    title: 'Pasan Mahela — Music Producer Portfolio',
-    category: 'Music producer portfolio',
-    status: 'Client preview',
+    title: 'Pasan Mahela — Music Producer Website',
+    category: 'Music producer website',
+    status: 'Live, pre-launch',
     statusTone: 'demo',
     stage: 'dark',
     summary:
-      'A premium digital portfolio for a Sri Lankan music producer, bringing music productions, commercial work and professional services into one interactive experience, with a player that opens under the song you choose.',
+      'A premium, dark website for Sri Lankan music producer Pasan Mahela: his productions, a player that opens under the song you choose, listener reviews, and a private admin panel where he manages the content without touching code.',
     liveUrl: PASAN_URL,
-    linkLabel: 'View Live Client Preview',
     facts: [
       { label: 'Role', value: 'Full-Stack Developer · Project Lead' },
       { label: 'Year', value: '2026' },
       { label: 'Client', value: 'Pasan Mahela, music producer' },
-      { label: 'Built with', value: 'Astro · TypeScript · GSAP · Spotify iFrame API' },
+      { label: 'Built with', value: 'Astro · TypeScript · Supabase · Netlify' },
     ],
     hero: shot(
       'pasan-mahela-home',
@@ -867,32 +869,34 @@ export const caseStudies: CaseStudy[] = [
       'Pasan Mahela’s homepage: his name in very large type across a red and grey sound wave on near-black, with a short introduction and a latest release card',
     ),
     brief: {
-      lede: 'A music producer’s website has one job before any other: let people hear the music. The brief was a premium home for Pasan Mahela’s releases, commercial work and services, with listening at the centre.',
+      lede: 'A music producer’s website has one job before any other: let people hear the music. The brief was a premium home for Pasan Mahela’s releases, commercial work and services, with listening at the centre, that he could run himself.',
       body: [
         'That meant bringing three things together that usually live apart: a portfolio, a music catalogue and a player. A visitor should be able to find a song, play it and move to the next one without leaving the page or losing their place.',
         'The music already lives on Spotify, so the site had to work with Spotify’s own player and its rules, while still feeling like one designed experience. It also had to be ready for Pasan’s own audio files, which may come later.',
+        'The project then grew past a portfolio. Songs, commercials and listener comments change after a site goes live, so it gained a database, a reviews section and a private admin panel, and publishing no longer needs a developer.',
       ],
     },
     contribution: {
       title: 'Full-Stack Developer · Project Lead',
       summary:
-        'I led the project and built the website, from the content structure and components to the music player, its Spotify integration and the Netlify deployment.',
+        'I led the project and built both sides of it: the public website with its music player and reviews, and the private admin panel, database and access rules behind them.',
       items: [
         'Astro architecture and components',
         'Music catalogue and content model',
         'Spotify playback integration',
         'Custom player interface',
-        'Animation and smooth scrolling',
-        'Responsive implementation',
-        'Contact form integration',
-        'Preview deployment on Netlify',
+        'Listener reviews with approval',
+        'Private admin panel and sign-in',
+        'Supabase database and access rules',
+        'Animation and responsive implementation',
+        'Netlify hosting, domain and SSL',
       ],
       note: 'The visual direction began as a concept sketch. Two interface mockups were explored, one light and one dark, and the dark one was chosen before I built it. The music and artwork belong to Pasan and the credited artists.',
     },
     approach: [
       {
         title: 'Music before everything',
-        body: 'The latest release is playable from the first screen, and the productions come straight after it. Commercial work, services, the introduction and contact follow in that order.',
+        body: 'The latest release, Chaiya with Coolo NK, is playable from the first screen, and the productions come straight after it. A moving strip of collaborators, commercial work, six services, the introduction, listener reviews and contact follow in that order.',
       },
       {
         title: 'One player, wherever the song is',
@@ -903,8 +907,12 @@ export const caseStudies: CaseStudy[] = [
         body: 'Spotify’s script is not part of the first page load. It is requested when a visitor points at or taps a song, and one Spotify controller is then reused for the whole visit instead of building a new embed for each track.',
       },
       {
-        title: 'Content that is easy to change',
-        body: 'Every release is a small text file with its title, year, artists, length, cover, colours and Spotify link. The build checks each one and creates the catalogue, the year filters and the player’s track list from the same source.',
+        title: 'The client runs the content',
+        body: 'Songs, commercials and reviews live in a database that Pasan edits from a private admin panel, on a computer or a phone. The catalogue, the year filters and the player’s track list are all built from that one source.',
+      },
+      {
+        title: 'Fast, and hard to break',
+        body: 'Netlify keeps a ready copy of the homepage, and each save in the admin panel clears it, so changes show within seconds. If the database cannot be reached, the site falls back to the 13 songs built into it.',
       },
     ],
     decisions: [
@@ -940,19 +948,35 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: 'Catalogue of 13 releases',
-        body: 'Every single from 2019 to 2026, with its year, credited artists, length and a link to Spotify. On a computer, the cover follows the pointer along the list.',
+        body: 'Every single from 2019 to 2026, with its year, credited artists, length and a link to Spotify. Two featured singles show their Spotify play counts. On a computer, the cover follows the pointer along the list.',
       },
       {
         title: 'Year filters the player follows',
         body: 'Choose 2026, 2025 or Earlier and the list narrows. Next, previous and automatic play then follow the songs that are showing, not the full catalogue.',
       },
       {
+        title: 'Listener reviews',
+        body: 'Approved reviews drift slowly from right to left in two rows, set like bricks, with the second row half a card along. Pointing at them or pressing Pause stops the movement, and it stays off for visitors who ask for reduced motion.',
+      },
+      {
+        title: 'Nothing published without approval',
+        body: 'A fan’s review waits until Pasan approves it. A hidden field catches simple bots, the database accepts at most 20 public reviews an hour, and Pasan can switch the form off whenever he likes.',
+      },
+      {
+        title: 'Private admin panel',
+        body: 'Behind an email and password sign-in, with public sign-ups disabled, Pasan can add, edit, hide and reorder songs and commercials, upload covers and MP3s, and add, approve, edit or delete reviews. The 13 Spotify singles are already imported.',
+      },
+      {
+        title: 'Rules enforced by the database',
+        body: 'Visitors can only read what is published and, while the form is on, send a review that starts as pending. Every other change needs a signed-in account on the admin list, checked by the database itself and not only by the page.',
+      },
+      {
         title: 'Ready for Pasan’s own audio',
-        body: 'Built, and waiting for files: an HTML5 audio player for his own MP3s, with a level curve worked out at build time, volume, lock-screen and headphone controls, and early loading of the songs either side that respects data saver. Every song plays through Spotify today.',
+        body: 'Built, and waiting for files: an HTML5 audio player for the MP3s he uploads, with a timeline shaped by the loudness of the song, volume, lock-screen and headphone controls, and early loading of the songs either side that respects data saver. Every song plays through Spotify today.',
       },
     ],
     walkthroughIntro:
-      'Captured from the live client preview on 23 December 2026, with music playing in the player screens. Album artwork is blurred here because its use outside the client’s site is not yet confirmed.',
+      'Captured from the live site on 23 December 2026, with music playing in the player screens. Album artwork is blurred here because its use outside the client’s site is not yet confirmed. The admin panel is private to the client, so it is described above and not shown.',
     walkthrough: [
       {
         shot: shot(
@@ -1001,11 +1025,20 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         shot: shot(
+          'pasan-mahela-reviews',
+          1000,
+          'Reviews section titled “From the listeners”: two offset rows of cards that all read “Placeholder: a real fan comment will go here”, a Pause button, and a “Leave a review” form with a name, a review and an optional star rating',
+        ),
+        title: 'A review wall, waiting for real voices',
+        body: 'The five cards here are placeholders, labelled as such on the site, and not testimonials. They will be replaced by real, approved comments or removed. On a phone, the reviews sit above the form.',
+      },
+      {
+        shot: shot(
           'pasan-mahela-contact',
           900,
           'Contact section: “Let’s make something heard.” beside an enquiry form, with the WhatsApp number and email address marked as still to come',
         ),
-        title: 'An honest preview of contact',
+        title: 'An honest contact section',
         body: 'A short form asks for a name, an email address, the type of project and a message. Pasan’s own contact details are not in yet, and the page says so instead of showing invented ones.',
       },
       {
@@ -1019,7 +1052,11 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     tech: [
-      { group: 'Website', items: ['Astro 5, static output', 'TypeScript', 'Plain CSS', 'Astro content collections'] },
+      { group: 'Website', items: ['Astro 5', 'TypeScript', 'Plain CSS', 'Astro content collections'] },
+      {
+        group: 'Content and admin',
+        items: ['Supabase database', 'Supabase Auth', 'Supabase Storage', 'Row-level security'],
+      },
       { group: 'Motion', items: ['GSAP', 'GSAP ScrollTrigger', 'Lenis smooth scrolling'] },
       {
         group: 'Playback today',
@@ -1027,33 +1064,40 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         group: 'Ready for own audio',
-        items: ['HTML5 Audio', 'Media Session API', 'Level curve made at build time'],
+        items: ['HTML5 Audio', 'Media Session API', 'Level curve made on upload'],
       },
-      { group: 'Hosting and forms', items: ['Netlify', 'Netlify Forms'] },
+      {
+        group: 'Hosting and forms',
+        items: ['Netlify', 'Netlify Functions', 'Netlify Forms', 'Custom domain with SSL'],
+      },
     ],
     hosting: {
-      heading: { label: 'Project status', lead: 'Preview and', em: 'next steps' },
-      short: 'Client preview: some content is still to come',
-      text: 'This is a working client preview, not the finished public launch. The catalogue, the filters and the Spotify player work today. Some content and approvals are still to come from Pasan.',
+      heading: { label: 'Project status', lead: 'Live, with', em: 'next steps' },
+      short: 'Live before its public launch: some content is still to come',
+      text: 'The website is live on its own domain, but this is not the finished public launch: it stays hidden from Google until the points below are done. The catalogue, the filters, the Spotify player, the reviews section and the admin panel are built and in place.',
       points: [
-        'The commercial section has five empty places, waiting for the films and their credits.',
+        'The five listener reviews are placeholders, to be replaced by real approved comments or deleted.',
+        'The commercial section (TV commercials, jingles, radio spots and brand films) shows placeholders until the films and their credits arrive.',
         'No audio files have been supplied yet, so every song plays through Spotify.',
-        'The biography, service descriptions, images and artwork are waiting for final approval.',
+        'The texts, the portrait and the cover artwork are waiting for Pasan’s final approval.',
+        'The WhatsApp number, email address, and YouTube, Instagram and TikTok links are still to come.',
         'The contact form is built, but its delivery has not been tested yet.',
-        'The final domain has not been chosen. The preview address is temporary.',
+        'New reviews do not send an email yet, so the admin panel has to be checked for them.',
+        'The database is on a free plan that may pause after about a week without use. The 13 built-in songs are shown until it is active again.',
       ],
-      note: 'No audience, performance or business results are shown, because the site has not launched.',
+      note: 'No audience, performance or business results are shown, because the site has not had its public launch.',
     },
     closing: {
       lead: 'Press',
       em: 'play',
-      body: 'Open the client preview, choose a song and watch the page make room for it.',
+      body: 'Open the website, choose a song and watch the page make room for it.',
     },
     review: [
       'Role “Full-Stack Developer · Project Lead” (Kelan, 2026-12-23). Visual design is not claimed.',
-      'When the site launches: change PASAN_URL (projects.ts), the status, and the “Preview and next steps” chapter.',
+      'When the site launches: change the status here and on the card (projects.ts), the “Live, with next steps” chapter, and the reviews screenshot.',
+      'The admin panel’s address is left out on purpose: it is for Pasan only.',
       'Not shown, no approval on record: the About portrait and the album artwork (blurred in every screenshot).',
-      'Pasan gave permission for the preview to be featured here (Kelan, 2026-12-23). This does not cover the portrait or unblurred artwork.',
+      'Pasan gave permission for the site to be featured here (Kelan, 2026-12-23). This does not cover the portrait or unblurred artwork.',
     ],
   },
 ];

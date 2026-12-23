@@ -146,18 +146,14 @@ const narrow = '(max-width: 899.98px)';
         <div class="ah__cv">
           <p class="ah__cv-name">{hero.resume.name}</p>
           <p class="ah__cv-line">{hero.resume.line}</p>
-          {hero.resume.cvUrl ? (
-            <a class="ah__cv-btn" href={hero.resume.cvUrl}>
-              <span>Download CV</span>
-              <span class="ah__disc" aria-hidden="true">
-                <Icon name="arrow-right" size={16} />
-              </span>
-            </a>
-          ) : (
-            <p class="ah__cv-btn" data-pending>
-              {hero.resume.cvPending}
-            </p>
-          )}
+          <a class="ah__cv-btn" href={hero.resume.cvUrl} download="kelan-parker-cv.pdf">
+            <span>
+              Download CV <span class="sr-only">(PDF)</span>
+            </span>
+            <span class="ah__disc" aria-hidden="true">
+              <Icon name="arrow-down" size={16} />
+            </span>
+          </a>
         </div>
         {hero.resume.cvMeta && <p class="ah__cv-meta">{hero.resume.cvMeta}</p>}
         <p class="ah__avail">{hero.availability}</p>
@@ -610,17 +606,6 @@ const narrow = '(max-width: 899.98px)';
       font-size: 15px;
       font-weight: 600;
       text-decoration: none;
-    }
-
-    /* No CV yet: a quiet note in the same footprint, not a button (no fill, no arrow, no pointer). */
-    .ah__cv-btn[data-pending] {
-      justify-content: center;
-      padding: 0 18px;
-      border: 1px dashed rgb(29 9 2 / 0.28);
-      background: transparent;
-      color: var(--hero-mute);
-      font-size: 14px;
-      font-weight: 500;
     }
 
     .ah__cv-btn .ah__disc {

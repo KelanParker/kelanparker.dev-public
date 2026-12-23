@@ -56,7 +56,7 @@ export const cv: CvRow[] = [
   {
     label: '',
     title: 'Pasan Mahela',
-    body: 'Full-stack developer and project lead: a music producer’s website with an interactive Spotify player, shown as a client preview.',
+    body: 'Full-stack developer and project lead: a music producer’s website with an interactive Spotify player, listener reviews and a private admin panel.',
     href: '/work/pasan-mahela/',
   },
   {

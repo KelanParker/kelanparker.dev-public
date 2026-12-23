@@ -142,14 +142,20 @@ test.describe('hero: structure and content', () => {
     await expect(page.locator('.ah canvas, [data-turn]')).toHaveCount(0);
   });
 
-  test('only genuine content: no proof row, the CV is not a link until a file exists, drafts are marked', async ({
+  test('only genuine content: no proof row, the CV downloads a real PDF, drafts are marked', async ({
     page,
+    request,
   }) => {
     await page.goto('/');
     // R-8: the reference's avatars, "+12" and trust line have no genuine equivalent, so they are absent.
     await expect(page.locator('.ah').getByText(/trusted by|\+\d+/i)).toHaveCount(0);
-    await expect(page.locator('.ah__cv-btn')).toHaveText('CV not available yet'); // R4: CV not ready, not a link
-    await expect(page.locator('a.ah__cv-btn')).toHaveCount(0);
+    const cv = page.getByRole('link', { name: 'Download CV (PDF)' });
+    await expect(cv).toBeVisible();
+    await expect(cv).toHaveAttribute('download', 'kelan-parker-cv.pdf');
+    const pdf = await request.get((await cv.getAttribute('href'))!);
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toContain('application/pdf');
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
     await expect(page.locator('.ah__statement [data-draft]')).toHaveCount(0); // approved headline (2026-12-08)
     await expect(page.locator('.ah__notes [data-draft]')).toHaveCount(3);
     await expect(page.locator('.ah__avail')).toHaveText(/Open to freelance projects & other opportunities/);

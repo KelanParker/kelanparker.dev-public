@@ -49,6 +49,14 @@ test.describe('build output', () => {
     }
   });
 
+  test('the CV is the only PDF published, and git will not ignore it', () => {
+    for (const dir of [DIST, PREVIEW]) {
+      expect(listFiles(dir).filter((f) => /\.pdf$/i.test(f))).toEqual(['files/kelan-parker-cv.pdf']);
+    }
+    // The site deploys from git, so an ignored file would work here and be missing online.
+    expect(readFileSync(join(ROOT, '.gitignore'), 'utf8')).toContain('!public/files/kelan-parker-cv.pdf');
+  });
+
   test('preview build contains /styleguide, marked noindex and excluded from any sitemap', () => {
     expect(existsSync(PREVIEW), 'run `npm run build:preview` first').toBe(true);
     const html = readFileSync(join(PREVIEW, 'styleguide', 'index.html'), 'utf8');
@@ -85,7 +93,7 @@ test.describe('build output', () => {
       'sandagiri-trading': 'https://sandagiri-web.onrender.com/',
       'manuja-creator-portfolio': 'https://filmyingx.online/',
       'nexora-gaming-arena': 'https://nexora-staging-demo.netlify.app/',
-      'pasan-mahela': 'https://pasan-mahela.netlify.app/',
+      'pasan-mahela': 'https://pasanmusic.com/',
     };
     for (const dir of [DIST, PREVIEW]) {
       for (const [slug, live] of Object.entries(studies)) {

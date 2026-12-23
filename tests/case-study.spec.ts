@@ -90,12 +90,11 @@ const STUDIES = [
   },
   {
     slug: 'pasan-mahela',
-    title: 'Pasan Mahela — Music Producer Portfolio',
-    live: 'https://pasan-mahela.netlify.app/',
-    linkName: 'View Live Client Preview',
-    status: 'Client preview',
+    title: 'Pasan Mahela — Music Producer Website',
+    live: 'https://pasanmusic.com/',
+    status: 'Live, pre-launch',
     role: 'Full-Stack Developer · Project Lead',
-    images: 8,
+    images: 9,
     h2: [
       'The brief',
       'My role',
@@ -104,10 +103,10 @@ const STUDIES = [
       'Key features',
       'A visual walkthrough',
       'Technical implementation',
-      'Preview and next steps',
+      'Live, with next steps',
       'Press play',
     ],
-    features: ['Interactive music player', 'Spotify integration', 'A living timeline'],
+    features: ['Interactive music player', 'Listener reviews', 'Private admin panel'],
   },
 ] as {
   slug: string;
@@ -298,14 +297,19 @@ test.describe('case study: NEXORA demo note', () => {
 });
 
 test.describe('case study: Pasan Mahela status note', () => {
-  test('a client preview, not a launch; unfinished parts are stated, not claimed', async ({ page }) => {
+  test('live but not launched; unfinished parts are stated, not claimed', async ({ page }) => {
     await page.goto('/work/pasan-mahela/');
     const note = page.locator('#hosting');
     await expect(page.locator('.cs-intro__wake')).toHaveAttribute('href', '#hosting');
     await expect(note).toContainText('not the finished public launch');
     await expect(note).toContainText('No audio files have been supplied yet');
     await expect(note).toContainText('its delivery has not been tested yet');
-    await expect(note).toContainText('The final domain has not been chosen');
+    await expect(note).toContainText('hidden from Google');
+    await expect(note).toContainText('The five listener reviews are placeholders');
+    await expect(note).toContainText('may pause after about a week');
+    await expect(page.locator('#walkthrough')).toContainText('not testimonials');
+    // The admin panel is for the client only: described, never linked.
+    expect(await page.content()).not.toMatch(/https?:\/\/admin\.|supabase\.co/);
     await expect(page.locator('#features')).toContainText('Every song plays through Spotify today.');
     // The design came from chosen mockups; only the build and project lead are claimed.
     await expect(page.locator('#role')).toContainText('Two interface mockups were explored');

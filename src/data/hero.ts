@@ -58,15 +58,14 @@ export const hero = {
   notes: ['Accessible by default', 'Built to load fast', 'Responsive at every width'],
 
   /**
-   * Résumé card. Confirmed (2026-12-08): status Freelancer; the CV is not ready, so there is no link and
-   * the pending state is styled as a note, not a button.
+   * Résumé card. Status Freelancer (confirmed 2026-12-08). The CV is public at Kelan's request (2026-12-23):
+   * public/files/, the one PDF .gitignore allows.
    */
   resume: {
     label: 'Résumé',
     name: site.name,
     line: `${site.role} · Freelancer`,
-    cvUrl: null as string | null,
-    cvPending: 'CV not available yet',
+    cvUrl: '/files/kelan-parker-cv.pdf',
     cvMeta: null as string | null,
   },
 

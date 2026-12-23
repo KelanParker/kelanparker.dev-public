@@ -37,7 +37,7 @@ test.describe('selected work', () => {
     await expect(page.locator('#sandagiri-trading .card__status')).toHaveText('Public demo');
     await expect(page.locator('#manuja-creator-portfolio .card__status')).toHaveText('Live');
     await expect(page.locator('#nexora-gaming-arena .card__status')).toHaveText('Portfolio demo');
-    await expect(page.locator('#pasan-mahela .card__status')).toHaveText('Client preview');
+    await expect(page.locator('#pasan-mahela .card__status')).toHaveText('Live, pre-launch');
     const tharu = page.locator('#tharu-fm-mcr');
     await expect(tharu.locator('.card__status')).toHaveText('Anonymized demo');
     await expect(tharu).toContainText('Internal system');

@@ -127,7 +127,7 @@ test.describe('services page', () => {
     await page
       .locator(`${sel} img`)
       .evaluateAll((els) => els.forEach((e) => ((e as HTMLImageElement).loading = 'eager')));
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < IDS.length; i++) {
       const gap = await stages.nth(i).evaluate(async (el) => {
         await Promise.all([...el.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
         const col = el.querySelector('.stage__col')!;

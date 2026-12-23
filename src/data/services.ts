@@ -6,7 +6,8 @@
  * genuine captures of one case-study project: a phone capture beside a page column, or a wide page column
  * with one detail floating over it. A column stacks whole captures at its own width (nothing is cropped at
  * the sides) and is long enough to run off the bottom of a 3:4 stage, so no empty band is left.
- * The last service has no captures: its stage shows facts already published in the case studies.
+ * The last service shows this portfolio itself: a phone capture beside its own Lighthouse reports (real runs
+ * against the live site, 2026-12-23). Re-run and recapture them rather than editing the figures.
  */
 import { process } from './process';
 
@@ -22,14 +23,6 @@ export interface StageImage {
   alt: string;
 }
 
-export interface ServiceFacts {
-  title: string;
-  /** The one figure shown large; it must already appear in a case study. */
-  /** Optional headline figure; none is shown since 2026-12-10 (developer test counts are not outcomes). */
-  lead?: { value: string; label: string; project: string };
-  rows: { project: string; fact: string }[];
-}
-
 export interface ServiceStage {
   /** Shown on the stage's tag, e.g. "01 / 05 · Manuja Creator Portfolio". */
   project: string;
@@ -40,7 +33,6 @@ export interface ServiceStage {
   card?: StageImage;
   /** Captures stacked top to bottom, like one long page. */
   column: StageImage[];
-  facts?: ServiceFacts;
 }
 
 export interface Service {
@@ -244,20 +236,20 @@ export const services: Service[] = [
     builtWith: 'Render, Neon, Netlify, or the client’s own environment',
     seenIn: [SANDAGIRI, MANUJA, THARU_MCR],
     stage: {
-      project: 'From the case studies',
+      project: 'This portfolio',
       tone: 'ink',
-      column: [],
-      facts: {
-        title: 'How the projects run',
-        rows: [
-          { project: 'Sandagiri Trading', fact: 'Website and API on Render, PostgreSQL on Neon' },
-          { project: 'Manuja Creator Portfolio', fact: 'Netlify, with video streamed from Bunny Stream' },
-          {
-            project: 'Tharu FM MCR (demo)',
-            fact: 'Runs in the control room’s local environment, with scheduled backups',
-          },
-        ],
-      },
+      phone: phone(
+        'portfolio-phone',
+        'This portfolio on a phone: Kelan’s name in large capitals behind a portrait, on orange',
+      ),
+      column: [
+        page(
+          'portfolio-lighthouse-home',
+          2790,
+          'Lighthouse report for this portfolio’s homepage, 23 December 2026: every category in the green range, with its loading metrics',
+        ),
+        page('portfolio-lighthouse-services', 2790),
+      ],
     },
   },
 ];

@@ -55,5 +55,6 @@ tests/support/denied-terms.local.txt
 *.bak
 *.pem
 *.key
-# Documents such as a CV. Remove this line only if a public PDF is approved.
+# Documents. The CV is the one approved public PDF (Kelan, 2026-12-23).
 *.pdf
+!public/files/kelan-parker-cv.pdf
