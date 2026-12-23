@@ -13,6 +13,7 @@ const PAGES = [
   '/work/manuja-creator-portfolio/',
   '/work/tharu-fm-mcr/',
   '/work/nexora-gaming-arena/',
+  '/work/pasan-mahela/',
 ];
 
 const menu = (page: Page) => page.locator('dialog#mobile-menu');

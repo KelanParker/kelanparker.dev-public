@@ -1,27 +1,34 @@
 import { test, expect } from '@playwright/test';
 import { deniedTermHits } from './support/anonymity';
 
-/** Selected Work (R4, 2026-12-08; NEXORA added 2026-12-22): four confirmed projects, honest status labels, genuine images. */
+/** Selected Work (R4, 2026-12-08; NEXORA added 2026-12-22, Pasan Mahela 2026-12-23): five confirmed projects, honest status labels, genuine images. */
 test.describe('selected work', () => {
-  test('shows exactly the four confirmed projects, in order', async ({ page }) => {
+  test('shows exactly the five confirmed projects, in order', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#work .card__title')).toHaveText([
       'NEXORA Gaming Arena',
       'Sandagiri Trading',
       'Manuja Creator Portfolio',
       'Tharu FM MCR (demo)',
+      'Pasan Mahela',
     ]);
-    await expect(page.locator('#work .work__count')).toHaveText(/04\s+projects/);
+    await expect(page.locator('#work .work__count')).toHaveText(/05\s+projects/);
   });
 
   test('each card and its case study carry the same number', async ({ page }) => {
-    const slugs = ['nexora-gaming-arena', 'sandagiri-trading', 'manuja-creator-portfolio', 'tharu-fm-mcr'];
+    const slugs = [
+      'nexora-gaming-arena',
+      'sandagiri-trading',
+      'manuja-creator-portfolio',
+      'tharu-fm-mcr',
+      'pasan-mahela',
+    ];
     await page.goto('/');
     for (const [i, slug] of slugs.entries())
-      await expect(page.locator(`#${slug} .label__index`)).toHaveText(`0${i + 1} / 04`);
+      await expect(page.locator(`#${slug} .label__index`)).toHaveText(`0${i + 1} / 05`);
     for (const [i, slug] of slugs.entries()) {
       await page.goto(`/work/${slug}/`);
-      await expect(page.locator('.cs-intro .label__index')).toHaveText(`0${i + 1} / 04`);
+      await expect(page.locator('.cs-intro .label__index')).toHaveText(`0${i + 1} / 05`);
     }
   });
 
@@ -30,6 +37,7 @@ test.describe('selected work', () => {
     await expect(page.locator('#sandagiri-trading .card__status')).toHaveText('Public demo');
     await expect(page.locator('#manuja-creator-portfolio .card__status')).toHaveText('Live');
     await expect(page.locator('#nexora-gaming-arena .card__status')).toHaveText('Portfolio demo');
+    await expect(page.locator('#pasan-mahela .card__status')).toHaveText('Client preview');
     const tharu = page.locator('#tharu-fm-mcr');
     await expect(tharu.locator('.card__status')).toHaveText('Anonymized demo');
     await expect(tharu).toContainText('Internal system');
@@ -40,11 +48,12 @@ test.describe('selected work', () => {
   test('card links: each card opens its case study (R5, R6, R7)', async ({ page }) => {
     await page.goto('/');
     const links = page.locator('#work .card__link');
-    await expect(links).toHaveCount(4);
+    await expect(links).toHaveCount(5);
     await expect(links.nth(0)).toHaveAttribute('href', '/work/nexora-gaming-arena/');
     await expect(links.nth(1)).toHaveAttribute('href', '/work/sandagiri-trading/');
     await expect(links.nth(2)).toHaveAttribute('href', '/work/manuja-creator-portfolio/');
     await expect(links.nth(3)).toHaveAttribute('href', '/work/tharu-fm-mcr/');
+    await expect(links.nth(4)).toHaveAttribute('href', '/work/pasan-mahela/');
     for (const link of await links.all()) await expect(link).not.toHaveAttribute('target', /.+/);
   });
 
@@ -141,7 +150,7 @@ test.describe('selected work: view-case hover and scroll transitions', () => {
     await expect.poll(() => opacity('#nexora-gaming-arena')).toBe(0);
     expect(await opacity('#sandagiri-trading')).toBe(1);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    await expect.poll(() => opacity('#tharu-fm-mcr')).toBe(1);
+    await expect.poll(() => opacity('#pasan-mahela')).toBe(1);
   });
 
   test('no transitions on phones or with reduced motion', async ({ page, isMobile }) => {

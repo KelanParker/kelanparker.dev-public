@@ -1,5 +1,5 @@
 /**
- * Selected work (R4, 2026-12-08; NEXORA added 2026-12-22). Four projects, confirmed by Kelan; `order` sets their position.
+ * Selected work (R4, 2026-12-08; NEXORA added 2026-12-22, Pasan Mahela 2026-12-23). Five projects, confirmed by Kelan; `order` sets their position.
  *
  * Every statement below comes from the project's own records (read-only):
  * - Sandagiri: the project README and documentation (demo acceptance, infrastructure and business
@@ -8,6 +8,7 @@
  * - Tharu FM MCR (demo) (R7, updated 2026-12-09): the current application, an internal MCR system; screenshots from its
  *   anonymized demo environment (see data/case-studies.ts).
  * - NEXORA: the project source, and the hosted portfolio demo (captured 2026-12-22, online bookings disabled).
+ * - Pasan Mahela: the project source and the live client preview (not launched; album artwork blurred, see case-studies.ts).
  * Screenshots are genuine captures (2026-12-08; Manuja 2026-12-23), in public/images/work/.
  * Nothing here is invented: no clients, metrics, outcomes or testimonials beyond those records.
  *
@@ -53,6 +54,9 @@ export interface Project {
 
 /** NEXORA portfolio demo (online bookings disabled): the only place its address is stored. The real booking website is separate. */
 export const NEXORA_URL = 'https://nexora-staging-demo.netlify.app/';
+
+/** Pasan Mahela client preview: temporary address until the final domain is chosen. */
+export const PASAN_URL = 'https://pasan-mahela.netlify.app/';
 
 const shot = (base: string, widths: number[], width: number, height: number, alt: string): Shot => ({
   base: `/images/work/${base}`,
@@ -225,6 +229,45 @@ export const projects: Project[] = [
       'Anonymized showcase (Kelan, 2026-12-10): the real station is never named; the card, case study and site use “Tharu FM MCR (demo)”, status “Anonymized demo”. The real system’s own name is not shown either.',
       'Screenshots: the current app’s anonymized demo environment, 2026-12-09 (fictional THARU channels and staff).',
     ],
+  },
+  {
+    slug: 'pasan-mahela',
+    title: 'Pasan Mahela',
+    publication: 'approved',
+    category: 'Music producer website',
+    status: { label: 'Client preview', tone: 'demo' },
+    subtitle: 'Music Producer Portfolio',
+    summary:
+      'A music-first digital portfolio with Spotify productions, an interactive player and a premium visual identity.',
+    features: [
+      'Player that opens under the chosen song, coloured by its cover',
+      'Spotify playback through the site’s own controls and timeline',
+      'Catalogue of 13 releases with year filters the player follows',
+    ],
+    stack: ['Astro', 'TypeScript', 'GSAP', 'Spotify iFrame API'],
+    link: { label: 'View the client preview', href: PASAN_URL },
+    caseStudy: '/work/pasan-mahela/',
+    media: {
+      kind: 'shots',
+      main: shot(
+        'pasan-mahela-home',
+        [800, 1200, 1600],
+        1600,
+        1000,
+        'Pasan Mahela’s homepage: his name in very large type across a red and grey sound wave on near-black',
+      ),
+      inset: shot(
+        'pasan-mahela-player-card',
+        [480, 760],
+        760,
+        321,
+        'The site’s music player: a deep red glass panel with playback controls and a colourful timeline',
+      ),
+      insetRight: true,
+    },
+    theme: 'dark',
+    order: 5,
+    review: ['Client preview, not launched. Approvals still open: see the case study’s review notes.'],
   },
 ];
 

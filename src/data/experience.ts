@@ -2,7 +2,8 @@
  * Experience & stack (docs/02 §8; rebuilt 2026-12-09). Facts only, each traceable:
  * - Role: `site.role` (confirmed 2026-12-08) and freelance status (`site.availability`).
  * - Projects and roles: `projects.ts` / `case-studies.ts` (Sandagiri: solo designer & full-stack developer;
- *   Manuja: web design & development; Tharu FM MCR (demo): developer; NEXORA: project lead, full-stack development).
+ *   Manuja: web design & development; Tharu FM MCR (demo): developer; NEXORA: project lead, full-stack development;
+ *   Pasan Mahela: full-stack developer, project lead).
  * - Education: Kelan, 2026-12-09 ("Software Engineering and Computer Science undergraduate at SLIIT"); dates 2024 – present
  *   (CV, approved by Kelan 2026-12-11; the only date in this list). Official degree title: NEEDS USER CONFIRMATION.
  * - Stack: the `tech` lists of the case studies, this site's package.json, and the technologies Kelan
@@ -51,6 +52,12 @@ export const cv: CvRow[] = [
     title: 'Tharu FM MCR (demo)',
     body: 'Developer: an internal system that tracks shared tablets in a radio master control room, shown as an anonymized demo.',
     href: '/work/tharu-fm-mcr/',
+  },
+  {
+    label: '',
+    title: 'Pasan Mahela',
+    body: 'Full-stack developer and project lead: a music producer’s website with an interactive Spotify player, shown as a client preview.',
+    href: '/work/pasan-mahela/',
   },
   {
     label: 'Education',

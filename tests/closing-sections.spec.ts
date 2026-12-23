@@ -36,6 +36,7 @@ test.describe('closing sections', () => {
       'Sandagiri Trading',
       'Manuja Creator Portfolio',
       'Tharu FM MCR (demo)',
+      'Pasan Mahela',
       'Software Engineering & Computer Science',
     ]);
     // The only date is the approved study period (Kelan, 2026-12-11); nothing else in the list is dated.

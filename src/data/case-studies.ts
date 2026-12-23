@@ -35,9 +35,15 @@
  * online bookings disabled (Kelan confirmed it; the server refuses them) and the demo's own sample details. Raw captures: artifacts/work/nexora/ (git-ignored).
  * Not claimed, because they are not in use: online payment, SMS/email messages, and online booking for the VR headsets.
  * The real booking website is a separate, future deliverable: never describe it as finished.
+ * Sources (read-only), Pasan Mahela (2026-12-23): the project source and README, and the live client preview, where
+ * the player, filters and menus were tried at desktop and phone sizes (the contact form was not submitted).
+ * Screenshots: that preview on 2026-12-23. Every image request was replaced by a heavily blurred copy during capture,
+ * because permission to reproduce the album artwork is not on record; Netlify's badge was hidden. The About portrait
+ * and the empty commercial section are not shown. Raw captures: artifacts/work/pasan-mahela/ (git-ignored).
+ * Not claimed: a launch, form delivery, commercial work, or playback of his own audio files (built, no files yet).
  * `review` lists points for Kelan; it is never rendered.
  */
-import { NEXORA_URL, type Shot } from './projects';
+import { NEXORA_URL, PASAN_URL, type Shot } from './projects';
 
 export interface CaseStudy {
   slug: string;
@@ -836,6 +842,218 @@ export const caseStudies: CaseStudy[] = [
       'No external link: a public demo is not live yet. Add liveUrl + linkLabel when it is.',
       'Status reads “Anonymized demo”. The screenshots show the app’s own anonymized demo branding (THARU channel names incl. “THARU 4”, THR-xxx staff, one shared tablet pool; recaptured 2026-12-11). No pool size is shown anywhere: no totals, and the tablet lists are cropped.',
       'Verified in the running demo (2026-12-09): QR employee scan, issue with confirm, duplicate issue refused, tablet QR return, history filters, admin. One issue and return (THR-012, TAB002) were added to the demo history.',
+    ],
+  },
+  {
+    slug: 'pasan-mahela',
+    title: 'Pasan Mahela — Music Producer Portfolio',
+    category: 'Music producer portfolio',
+    status: 'Client preview',
+    statusTone: 'demo',
+    stage: 'dark',
+    summary:
+      'A premium digital portfolio for a Sri Lankan music producer, bringing music productions, commercial work and professional services into one interactive experience, with a player that opens under the song you choose.',
+    liveUrl: PASAN_URL,
+    linkLabel: 'View Live Client Preview',
+    facts: [
+      { label: 'Role', value: 'Full-Stack Developer · Project Lead' },
+      { label: 'Year', value: '2026' },
+      { label: 'Client', value: 'Pasan Mahela, music producer' },
+      { label: 'Built with', value: 'Astro · TypeScript · GSAP · Spotify iFrame API' },
+    ],
+    hero: shot(
+      'pasan-mahela-home',
+      1000,
+      'Pasan Mahela’s homepage: his name in very large type across a red and grey sound wave on near-black, with a short introduction and a latest release card',
+    ),
+    brief: {
+      lede: 'A music producer’s website has one job before any other: let people hear the music. The brief was a premium home for Pasan Mahela’s releases, commercial work and services, with listening at the centre.',
+      body: [
+        'That meant bringing three things together that usually live apart: a portfolio, a music catalogue and a player. A visitor should be able to find a song, play it and move to the next one without leaving the page or losing their place.',
+        'The music already lives on Spotify, so the site had to work with Spotify’s own player and its rules, while still feeling like one designed experience. It also had to be ready for Pasan’s own audio files, which may come later.',
+      ],
+    },
+    contribution: {
+      title: 'Full-Stack Developer · Project Lead',
+      summary:
+        'I led the project and built the website, from the content structure and components to the music player, its Spotify integration and the Netlify deployment.',
+      items: [
+        'Astro architecture and components',
+        'Music catalogue and content model',
+        'Spotify playback integration',
+        'Custom player interface',
+        'Animation and smooth scrolling',
+        'Responsive implementation',
+        'Contact form integration',
+        'Preview deployment on Netlify',
+      ],
+      note: 'The visual direction began as a concept sketch. Two interface mockups were explored, one light and one dark, and the dark one was chosen before I built it. The music and artwork belong to Pasan and the credited artists.',
+    },
+    approach: [
+      {
+        title: 'Music before everything',
+        body: 'The latest release is playable from the first screen, and the productions come straight after it. Commercial work, services, the introduction and contact follow in that order.',
+      },
+      {
+        title: 'One player, wherever the song is',
+        body: 'Instead of a bar fixed to the bottom of the screen, the player opens directly under the song that was chosen. The list makes room for it, and the page glides so the song stays in view.',
+      },
+      {
+        title: 'Load Spotify only when it is needed',
+        body: 'Spotify’s script is not part of the first page load. It is requested when a visitor points at or taps a song, and one Spotify controller is then reused for the whole visit instead of building a new embed for each track.',
+      },
+      {
+        title: 'Content that is easy to change',
+        body: 'Every release is a small text file with its title, year, artists, length, cover, colours and Spotify link. The build checks each one and creates the catalogue, the year filters and the player’s track list from the same source.',
+      },
+    ],
+    decisions: [
+      {
+        title: 'Dark wine, warm red',
+        body: 'A near-black background with a wine tint, warm off-white text and a single red-orange accent. The accent is kept for what matters: the active song, the play button and the main action.',
+      },
+      {
+        title: 'Two typefaces, clear roles',
+        body: 'Instrument Sans does all the work, from the oversized name in the hero to the track times. Its sibling, Instrument Serif in italic, appears once, in the pull quote.',
+      },
+      {
+        title: 'Colour from the song',
+        body: 'The player is a sheet of frosted glass over a blurred copy of the song’s own cover, so it turns deep red for one release and electric blue for another. The rest of the page stays calm.',
+      },
+      {
+        title: 'Movement with a purpose',
+        body: 'Smooth scrolling and soft reveals set the pace, and the timeline only moves while music plays. For visitors who ask for reduced motion, the reveals, the smooth scrolling and the wave are switched off.',
+      },
+    ],
+    features: [
+      {
+        title: 'Interactive music player',
+        body: 'A glass panel with the cover, title, artists, controls and timeline. It opens under a row or a featured card, moves with the music, and only one is ever open. The active song is marked with a small moving equaliser.',
+      },
+      {
+        title: 'Spotify integration',
+        body: 'Songs play in the page through the Spotify iFrame API, driven by the site’s own controls. Spotify’s box stays visible, as its rules require. Visitors who are not signed in to Spotify hear a short preview.',
+      },
+      {
+        title: 'A living timeline',
+        body: 'Three strands of colour swell while a song plays and settle into a flat line when it pauses. Tap or drag to seek. Spotify reports its position about once a second, so the site fills in the movement between.',
+      },
+      {
+        title: 'Catalogue of 13 releases',
+        body: 'Every single from 2019 to 2026, with its year, credited artists, length and a link to Spotify. On a computer, the cover follows the pointer along the list.',
+      },
+      {
+        title: 'Year filters the player follows',
+        body: 'Choose 2026, 2025 or Earlier and the list narrows. Next, previous and automatic play then follow the songs that are showing, not the full catalogue.',
+      },
+      {
+        title: 'Ready for Pasan’s own audio',
+        body: 'Built, and waiting for files: an HTML5 audio player for his own MP3s, with a level curve worked out at build time, volume, lock-screen and headphone controls, and early loading of the songs either side that respects data saver. Every song plays through Spotify today.',
+      },
+    ],
+    walkthroughIntro:
+      'Captured from the live client preview on 23 December 2026, with music playing in the player screens. Album artwork is blurred here because its use outside the client’s site is not yet confirmed.',
+    walkthrough: [
+      {
+        shot: shot(
+          'pasan-mahela-player',
+          1000,
+          'The music player open under “Melody of Wasana”: a deep red glass panel with cover, artists, a pink to blue wave timeline at 0:11, playback controls and Spotify’s small player',
+        ),
+        title: 'A player that opens where you are',
+        body: 'Choose a song and the list parts to make room. The title turns red, a small equaliser moves on its cover, and the panel takes its colour from the artwork. The large controls are the site’s own; Spotify’s box, bottom right, supplies the sound.',
+      },
+      {
+        shot: shot(
+          'pasan-mahela-player-featured',
+          1000,
+          'The same player open under the featured single “Meena”: the glass panel is now electric blue and magenta, and the featured card has a red outline',
+        ),
+        title: 'The same player, a different song',
+        body: 'Started from a featured card, the same panel opens under the cards instead of the list, and the blue artwork changes the whole mood. When the visitor switches songs, the panel moves and the covers cross-fade, so it never blinks out and back.',
+      },
+      {
+        shot: shot(
+          'pasan-mahela-productions',
+          1000,
+          'Selected productions section: two featured singles, Meena and Radha, above year filters and the start of the full list of singles',
+        ),
+        title: 'Featured releases first',
+        body: 'The two singles with the most plays get larger cards. Directly below, the full catalogue starts with the newest release.',
+      },
+      {
+        shot: shot(
+          'pasan-mahela-catalogue',
+          750,
+          'The catalogue filtered to 2025: five singles, each with cover, title, year, credited artists, length and a Spotify link',
+        ),
+        title: 'A catalogue built for browsing',
+        body: 'Here the list is filtered to 2025. Each row gives the title, year, artists and length at a glance, and the whole row is the play button. The Spotify link stays separate for people who want the full song there.',
+      },
+      {
+        shot: shot(
+          'pasan-mahela-services',
+          1000,
+          'Services section titled “What I do”: six services in a ruled list, from music production to music for ads and film, each with a short description',
+        ),
+        title: 'Services as a simple list',
+        body: 'Six services in large type with one plain sentence each, separated by fine lines like the catalogue above. The wording is a draft, still to be approved by Pasan.',
+      },
+      {
+        shot: shot(
+          'pasan-mahela-contact',
+          900,
+          'Contact section: “Let’s make something heard.” beside an enquiry form, with the WhatsApp number and email address marked as still to come',
+        ),
+        title: 'An honest preview of contact',
+        body: 'A short form asks for a name, an email address, the type of project and a message. Pasan’s own contact details are not in yet, and the page says so instead of showing invented ones.',
+      },
+      {
+        shot: shot(
+          'pasan-mahela-mobile',
+          728,
+          'Four phone screens: the hero with its sound wave, the open menu, the music player open under a song, and the contact section',
+        ),
+        title: 'The full experience on a phone',
+        body: 'The player is rearranged for a narrow screen, with the controls centred and Spotify’s box below them. The menu opens in large type, and the list keeps the year and artists together under each title.',
+      },
+    ],
+    tech: [
+      { group: 'Website', items: ['Astro 5, static output', 'TypeScript', 'Plain CSS', 'Astro content collections'] },
+      { group: 'Motion', items: ['GSAP', 'GSAP ScrollTrigger', 'Lenis smooth scrolling'] },
+      {
+        group: 'Playback today',
+        items: ['Spotify iFrame API', 'One shared embed controller', 'Loaded on first interest', 'Canvas timeline'],
+      },
+      {
+        group: 'Ready for own audio',
+        items: ['HTML5 Audio', 'Media Session API', 'Level curve made at build time'],
+      },
+      { group: 'Hosting and forms', items: ['Netlify', 'Netlify Forms'] },
+    ],
+    hosting: {
+      heading: { label: 'Project status', lead: 'Preview and', em: 'next steps' },
+      short: 'Client preview: some content is still to come',
+      text: 'This is a working client preview, not the finished public launch. The catalogue, the filters and the Spotify player work today. Some content and approvals are still to come from Pasan.',
+      points: [
+        'The commercial section has five empty places, waiting for the films and their credits.',
+        'No audio files have been supplied yet, so every song plays through Spotify.',
+        'The biography, service descriptions, images and artwork are waiting for final approval.',
+        'The contact form is built, but its delivery has not been tested yet.',
+        'The final domain has not been chosen. The preview address is temporary.',
+      ],
+      note: 'No audience, performance or business results are shown, because the site has not launched.',
+    },
+    closing: {
+      lead: 'Press',
+      em: 'play',
+      body: 'Open the client preview, choose a song and watch the page make room for it.',
+    },
+    review: [
+      'Role “Full-Stack Developer · Project Lead” (Kelan, 2026-12-23). Visual design is not claimed.',
+      'When the site launches: change PASAN_URL (projects.ts), the status, and the “Preview and next steps” chapter.',
+      'Not shown, no approval on record: the About portrait and the album artwork (blurred in every screenshot).',
+      'Pasan gave permission for the preview to be featured here (Kelan, 2026-12-23). This does not cover the portrait or unblurred artwork.',
     ],
   },
 ];

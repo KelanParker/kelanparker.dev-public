@@ -275,7 +275,11 @@ export const technologies: { name: string; use: string; usedIn?: string }[] = [
     use: 'APIs, business rules and the jobs that run behind the screen.',
     usedIn: 'NEXORA (Node.js), Sandagiri, Tharu FM MCR',
   },
-  { name: 'Astro', use: 'Fast, content-led websites that ship little JavaScript.', usedIn: 'This portfolio' },
+  {
+    name: 'Astro',
+    use: 'Fast, content-led websites that ship little JavaScript.',
+    usedIn: 'This portfolio, Pasan Mahela',
+  },
   {
     name: 'SQLite / PostgreSQL',
     use: 'Chosen by size: local and simple, or relational and shared.',

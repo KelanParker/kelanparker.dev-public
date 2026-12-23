@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { deniedTermHits } from './support/anonymity';
 
 /**
- * Case studies (R5 Sandagiri, R6 Manuja, R7 Tharu FM MCR (demo), NEXORA) and the cards that open them. Every case study meets the same
+ * Case studies (R5 Sandagiri, R6 Manuja, R7 Tharu FM MCR (demo), NEXORA, Pasan Mahela) and the cards that open them. Every case study meets the same
  * standard: overview, "My role", chapters in order, the live link at the top and the bottom, explained
  * screenshots that load, no overflow, axe clean.
  */
@@ -87,6 +87,27 @@ const STUDIES = [
       'Built for the control room',
     ],
     features: ['QR employee verification', 'Tablet QR labels', 'Manual fallback'],
+  },
+  {
+    slug: 'pasan-mahela',
+    title: 'Pasan Mahela — Music Producer Portfolio',
+    live: 'https://pasan-mahela.netlify.app/',
+    linkName: 'View Live Client Preview',
+    status: 'Client preview',
+    role: 'Full-Stack Developer · Project Lead',
+    images: 8,
+    h2: [
+      'The brief',
+      'My role',
+      'My approach',
+      'Design decisions',
+      'Key features',
+      'A visual walkthrough',
+      'Technical implementation',
+      'Preview and next steps',
+      'Press play',
+    ],
+    features: ['Interactive music player', 'Spotify integration', 'A living timeline'],
   },
 ] as {
   slug: string;
@@ -273,6 +294,23 @@ test.describe('case study: NEXORA demo note', () => {
     // Visitors are never pointed at the staff sign-in.
     expect(await page.content()).not.toMatch(/\/admin\b/);
     await expect(page.locator('main a[href*="github.com"]')).toHaveCount(0);
+  });
+});
+
+test.describe('case study: Pasan Mahela status note', () => {
+  test('a client preview, not a launch; unfinished parts are stated, not claimed', async ({ page }) => {
+    await page.goto('/work/pasan-mahela/');
+    const note = page.locator('#hosting');
+    await expect(page.locator('.cs-intro__wake')).toHaveAttribute('href', '#hosting');
+    await expect(note).toContainText('not the finished public launch');
+    await expect(note).toContainText('No audio files have been supplied yet');
+    await expect(note).toContainText('its delivery has not been tested yet');
+    await expect(note).toContainText('The final domain has not been chosen');
+    await expect(page.locator('#features')).toContainText('Every song plays through Spotify today.');
+    // The design came from chosen mockups; only the build and project lead are claimed.
+    await expect(page.locator('#role')).toContainText('Two interface mockups were explored');
+    await expect(page.locator('.cs-role__list')).not.toContainText(/design/i);
+    await expect(page.locator('.cs-walk__lede')).toContainText('Album artwork is blurred');
   });
 });
 

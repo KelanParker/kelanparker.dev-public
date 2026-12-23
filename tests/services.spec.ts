@@ -39,10 +39,16 @@ test.describe('services page', () => {
     const hrefs = await page
       .locator('.svd__seen a, .svc__cases a')
       .evaluateAll((a) => [...new Set(a.map((e) => e.getAttribute('href')!))]);
-    expect(hrefs.length).toBe(4);
+    expect(hrefs.length).toBe(5);
     for (const href of hrefs) expect((await request.get(href)).status(), href).toBe(200);
     // Every list of projects keeps the portfolio's order.
-    const order = ['nexora-gaming-arena', 'sandagiri-trading', 'manuja-creator-portfolio', 'tharu-fm-mcr'];
+    const order = [
+      'nexora-gaming-arena',
+      'sandagiri-trading',
+      'manuja-creator-portfolio',
+      'tharu-fm-mcr',
+      'pasan-mahela',
+    ];
     for (const list of await page.locator('.svd__seen, .svc__cases').all()) {
       const at = await list.locator('a').evaluateAll((a) => a.map((e) => e.getAttribute('href')!.split('/')[2]));
       expect(at).toEqual(order.filter((slug) => at.includes(slug)));
