@@ -56,7 +56,7 @@ const STUDIES = [
     live: 'https://filmyingx.online/',
     status: 'Live',
     role: 'Web designer & developer',
-    images: 7,
+    images: 6,
     h2: [
       'The brief',
       'My role',
@@ -67,7 +67,7 @@ const STUDIES = [
       'Technical implementation',
       'See it live',
     ],
-    features: ['Scroll-driven hero', 'Selected Works archive', 'Streamed video playback'],
+    features: ['Film index and film pages', 'Full-screen player', 'Streamed video playback'],
   },
   {
     slug: 'tharu-fm-mcr',

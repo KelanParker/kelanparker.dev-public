@@ -22,7 +22,7 @@ test.describe('process', () => {
     const discover = page.locator('.pc--discover img');
     const launch = page.locator('.pc--launch img');
     await expect(discover).toHaveAttribute('src', /\/images\/hero\/kelan-portrait-/);
-    await expect(launch).toHaveAttribute('src', /\/images\/work\/manuja-home-/);
+    await expect(launch).toHaveAttribute('src', /\/images\/work\/manuja-portfolio-films-/);
     await expect(launch).toHaveAttribute('alt', 'The live Manuja Creator home page');
     for (const img of [discover, launch]) {
       await img.scrollIntoViewIfNeeded();

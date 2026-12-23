@@ -15,9 +15,11 @@
  *
  * Sources (read-only), Manuja: the project README and notes, the scope line of the project
  * statement (04 Dec 2026; nothing financial is used), and the live site and its published bundle (React 19,
- * HLS from Bunny's CDN, Supabase, /.netlify/functions/contact). The production repository is private and
- * not on this machine. Screenshots: the live site on 2026-12-08; the contact capture is cropped to the
- * form so Manuja's personal email and phone are not reproduced. Raw captures: artifacts/work/manuja/.
+ * Lenis, HLS from Bunny's CDN, Supabase, /.netlify/functions/contact). The production repository is private and
+ * not on this machine. Screenshots: the redesigned live site on 2026-12-23, at 1440×900, 390×844 and 390×700.
+ * Netlify's "Powered by" badge was blocked, and Manuja's phone number and email are masked. No permission is on
+ * record for the portraits, reels (people, brands), film stills and artwork, or posters: never show them until it
+ * is. Raw captures: artifacts/work/manuja/2026-12-23-safe/ (git-ignored).
  * Sources (read-only), Tharu FM MCR (demo) (updated 2026-12-09): the current version of the original application's
  * local source (client/server package.json, routes, db.js), running locally in its own
  * anonymized demo environment (fictional THARU channels incl. "THARU 4", THR-xxx staff, one shared tablet pool with
@@ -83,15 +85,6 @@ const shot = (base: string, height1600: number, alt: string, widths = [800, 1200
   widths,
   width: 1600,
   height: height1600,
-  alt,
-});
-
-/** A capture smaller than 1600px: its largest width and height. */
-const small = (base: string, width: number, height: number, alt: string): Shot => ({
-  base: `/images/work/${base}`,
-  widths: [width],
-  width,
-  height,
   alt,
 });
 
@@ -486,7 +479,7 @@ export const caseStudies: CaseStudy[] = [
     statusTone: 'live',
     stage: 'dark',
     summary:
-      'A cinematic portfolio for Manuja, an independent filmmaker and video editor in Colombo, Sri Lanka. It presents Manuja’s short films, reel edits, raw-footage edits and poster design, streams every video, and lets Manuja publish new work through a private studio admin.',
+      'A cinematic portfolio for Manuja, an independent filmmaker and video editor in Colombo, Sri Lanka. The redesigned site gives every short film its own page, streams films, reels and edits in place, and lets Manuja publish new work through a private studio admin.',
     liveUrl: 'https://filmyingx.online/',
     facts: [
       { label: 'Role', value: 'Web design & development' },
@@ -495,15 +488,15 @@ export const caseStudies: CaseStudy[] = [
       { label: 'Built with', value: 'React · Supabase · Bunny Stream' },
     ],
     hero: shot(
-      'manuja-home',
+      'manuja-portfolio-films',
       1000,
-      'Manuja Creator homepage: a filmmaker checking a camera beside the title “Manuja Creator”, with “Explore my work” and “Let’s collaborate” buttons',
+      'Short films index on Manuja’s site: five numbered titles in large condensed capitals, each with its runtime and resolution',
     ),
     brief: {
-      lede: 'Manuja is an independent filmmaker and video editor. The portfolio needed to feel like the work itself, cinematic, dark and in motion, with every film and edit watchable without leaving the page.',
+      lede: 'Manuja is an independent filmmaker and video editor. The portfolio needed to feel like the work itself, cinematic and dark, with every film and edit watchable without leaving the site.',
       body: [
-        'The agreed scope was the design and development of the portfolio website: the hero and selected-work presentation, motion and visual elements such as a showcase of the editing software behind the work, and a responsive build of every page and section.',
-        'The work comes in very different shapes, landscape short films, vertical reel edits, raw-footage edits and posters, so each needed its own presentation. The project later grew to include a private studio admin, so new work can be published without a developer.',
+        'The agreed scope was the design and development of the portfolio website, with a responsive build of every page and section. The project later grew to include a private studio admin, so new work can be published without a developer.',
+        'The first version opened with a long, scroll-driven camera sequence. The redesign is more direct: one strong photograph, the name, and the work a single scroll away. The work itself comes in very different shapes, landscape films, vertical reels, before-and-after edits and posters, so each still needed its own presentation.',
       ],
     },
     contribution: {
@@ -512,8 +505,8 @@ export const caseStudies: CaseStudy[] = [
         'I designed and built the website and its studio admin, and set up how it is delivered: hosting, video streaming, email and automated testing.',
       items: [
         'UI/UX and visual design',
-        'Scroll-driven hero animation',
-        'Selected Works presentation and filters',
+        'Redesign of the public site',
+        'Film pages and video player',
         'Video streaming integration',
         'Studio admin and media library',
         'Contact form and email delivery',
@@ -524,12 +517,12 @@ export const caseStudies: CaseStudy[] = [
     },
     approach: [
       {
-        title: 'Video that streams',
-        body: 'Every film and edit plays through Bunny Stream as adaptive (HLS) video, and the video CDN only serves the site’s own domain. Thumbnails and players load as they come into view.',
+        title: 'The work comes first',
+        body: 'The featured film follows directly after the hero, and a “Now showing” card plays it from the first screen. A visitor can be watching within one click of arriving.',
       },
       {
-        title: 'An opening built from frames',
-        body: 'The hero is a scroll-driven sequence drawn frame by frame on a canvas: a pull into a camera lens that hands over to the work archive. It was reworked for performance before launch.',
+        title: 'Video that streams',
+        body: 'Every film and edit plays through Bunny Stream as adaptive (HLS) video, and the video CDN only serves the site’s own domain. Reels load a short moving preview only when a visitor points at them.',
       },
       {
         title: 'Publishing without a developer',
@@ -537,43 +530,43 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         title: 'Enquiries that arrive',
-        body: 'The contact form posts to a Netlify Function that sends each enquiry by email through Resend from the site’s verified domain. Delivery was confirmed end to end before launch.',
+        body: 'The contact form posts to a Netlify Function that sends each enquiry by email through Resend from the site’s verified domain. Delivery was confirmed end to end before the first launch.',
       },
     ],
     decisions: [
       {
-        title: 'A cinematic, dark identity',
-        body: 'Near-black backgrounds, a single red accent, and condensed display capitals paired with a red script (“Creator”, “Works.”, “Final Cut.”), in the manner of film titles.',
+        title: 'A title-card identity',
+        body: 'Near-black backgrounds, warm off-white type and a single red accent. Heavy condensed capitals set names and film titles like title cards, so the typography carries the mood and the footage supplies the colour.',
+      },
+      {
+        title: 'Details from the edit suite',
+        body: 'A running timecode in the hero, a red recording dot, and runtimes and resolutions in monospaced type. They borrow from a camera display and also tell visitors how long each piece is.',
       },
       {
         title: 'Each format in its own shape',
-        body: 'Short films get a landscape feature and a playlist, reel edits sit in vertical cards, raw edits get a before-and-after slider and an editor timeline, and posters a gallery.',
+        body: 'Short films are a numbered index, reels sit in a row of vertical cards, before-and-after clips have their own row, and posters form a grid. One template would have flattened the differences.',
       },
       {
-        title: 'Scroll as storytelling',
-        body: 'The page plays like a sequence: the lens pull, the archive, the story behind the lens, a services track that advances as you scroll, the four-step process, then the contact form.',
-      },
-      {
-        title: 'Quick ways in',
-        body: 'The archive opens with filters for short films, reel edits, raw edits, before-and-after and poster design, so a client can go straight to the kind of work they need.',
+        title: 'Motion that can be turned off',
+        body: 'Smooth scrolling, the running timecode and the moving previews all stop when a visitor’s device asks for reduced motion. The content stays the same.',
       },
     ],
     features: [
       {
-        title: 'Scroll-driven hero',
-        body: 'A frame-by-frame lens sequence on canvas, with the logos of the editing software Manuja uses, leading into the Selected Works archive.',
+        title: 'Film index and film pages',
+        body: 'Five short films in a numbered list. Pointing at one dims the others and brings up a still. Each opens a page with its runtime, format, player and a link to the next film.',
       },
       {
-        title: 'Selected Works archive',
-        body: 'A featured short film with its playlist, reel edits, raw-footage edits, before-and-after comparisons and poster design, filterable by kind of work.',
+        title: 'Full-screen player',
+        body: 'Films play over the page with a strip of the other films below. Arrow keys move between them, Escape closes the player, and focus returns to where the visitor was.',
       },
       {
         title: 'Streamed video playback',
-        body: 'Adaptive HLS streaming from Bunny Stream, restricted to the site’s domain, with players and thumbnails that load on demand.',
+        body: 'Adaptive HLS streaming from Bunny Stream, so quality follows the visitor’s connection, and restricted to the site’s own domain.',
       },
       {
-        title: 'Before-and-after comparisons',
-        body: 'A slider between the raw footage and the final edit, plus a “See the difference” row of short before-and-after clips.',
+        title: 'Reels, edits and posters',
+        body: 'Reel edits and “See the difference” before-and-after clips in scrolling rows, a raw-footage edit, and a poster gallery with its own viewer.',
       },
       {
         title: 'Studio admin and media library',
@@ -585,57 +578,50 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     walkthroughIntro:
-      'Captured from the live site on 8 December 2026: the opening sequence, the work archive, services and contact, then the studio sign-in.',
+      'Captured from the redesigned live site on 23 December 2026. The screenshots show the interface; Manuja’s portraits, film stills, client reels and posters are described here but not reproduced.',
     walkthrough: [
       {
         shot: shot(
-          'manuja-lens',
-          1000,
-          'Hero sequence mid-scroll: a close-up of a camera lens held in a hand, with the logos of editing apps floating around it',
+          'manuja-portfolio-film-page',
+          522,
+          'Top of the film page for Silent Hours: the title in very large capitals above its runtime, 01:06, and format, 1080p 16:9',
         ),
-        title: 'Into the lens',
-        body: 'Scrolling pulls the camera into its lens while the logos of editing tools drift past, the software showcase from the original brief. The sequence ends at the door of the archive.',
+        title: 'A page for every film',
+        body: 'Each short film has its own address to share, with its title, runtime and format above a full-width player, and the next film at the end.',
+        path: '/work/silent-hours',
       },
       {
-        shot: shot(
-          'manuja-selected',
-          1000,
-          'Selected Works header with filters for all, short films, reel edits, raw edits, before after and poster design, above a featured short film and a playlist',
-        ),
-        title: 'The Selected Works archive',
-        body: 'Filters by kind of work, a featured short film with its playlist, and the archive’s own counts. Every video streams in place.',
-      },
-      {
-        shot: shot(
-          'manuja-reels',
-          1000,
-          'Reel edits as a row of vertical video cards, above raw footage edits with a raw-versus-final slider and an editor timeline',
-        ),
-        title: 'Reels and raw edits',
-        body: 'Vertical reels keep the shape they were made in. Raw edits compare the original footage with the finished cut on a slider.',
-      },
-      {
-        shot: shot(
-          'manuja-services',
-          1000,
-          'Services section “From frame to final cut” with the fourth of six services, film direction, shown beside a framed film still',
-        ),
-        title: 'Services, one at a time',
-        body: 'Six services, from cinematography to creative content, advance one by one as the visitor scrolls, each beside a framed film still.',
-      },
-      {
-        shot: small(
-          'manuja-contact',
-          800,
-          656,
-          'Contact form with fields for name, email, project type and message, and a “Start a project” button',
-        ),
-        title: 'Starting a project',
-        body: 'A short form with a project-type choice. Each enquiry is delivered to Manuja by email.',
+        shot: {
+          base: '/images/work/manuja-portfolio-services',
+          widths: [800, 1200],
+          width: 1200,
+          height: 1174,
+          alt: 'Detail of the About section: a short introduction above a list of six services, each with a few words of explanation',
+        },
+        title: 'Services in plain words',
+        body: 'Six services in a simple list, from cinematography to poster design, each explained in a few words. On the site this sits beside a portrait, which is left out of this detail.',
         narrow: true,
       },
       {
-        shot: shot('manuja-admin-login', 1000, 'Studio admin sign-in page with email and password fields'),
+        shot: shot(
+          'manuja-portfolio-contact',
+          1000,
+          'Contact section on a pale panel: the heading “Have a story to tell?”, contact links with the phone number and email address hidden, and an enquiry form',
+        ),
+        title: 'A change of tone to close',
+        body: 'The page turns from black to a pale panel, so the invitation to get in touch stands out. Manuja’s phone number and email address are hidden in this capture.',
+      },
+      {
+        shot: shot(
+          'manuja-portfolio-mobile',
+          728,
+          'Four phone screens: the services list, the open menu, the four production steps, and the enquiry form with the footer',
+        ),
+        title: 'Reworked for phones',
+        body: 'Navigation moves into a compact menu, the production steps sit two by two, and the services list and enquiry form use the full width. With no hover on a phone, the film index shows a large still for each film.',
+      },
+      {
+        shot: shot('manuja-portfolio-admin', 1000, 'Studio admin sign-in page with email and password fields'),
         title: 'Studio admin',
         body: 'The owner signs in to manage the media library. The library, upload and poster screens sit behind this sign-in and are not shown here.',
         path: '/admin',
@@ -643,7 +629,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     tech: [
-      { group: 'Website', items: ['React 19', 'Vite', 'Canvas frame-sequence animation'] },
+      { group: 'Website', items: ['React 19', 'Vite', 'Lenis smooth scrolling'] },
       { group: 'Video', items: ['Bunny Stream', 'HLS adaptive streaming', 'Domain-restricted playback'] },
       { group: 'Content & admin', items: ['Supabase database', 'Supabase sign-in', 'Supabase storage'] },
       { group: 'Email', items: ['Netlify Functions', 'Resend, from a verified domain'] },
@@ -653,7 +639,7 @@ export const caseStudies: CaseStudy[] = [
     review: [
       'Role reads “Web design & development” (the project statement’s scope: design and development). If you worked alone, as on Sandagiri, it can say “Solo designer & developer”.',
       'Test counts removed from the page (Kelan, 2026-12-10): developer metrics are not shown as outcomes.',
-      '“Reworked for performance” refers to the hero optimisation merged on 2026-12-04; no measurements are quoted.',
+      'Redesign (2026-12-23): the studio admin, Resend and automated testing could not be checked from outside; their wording is carried over from the first version.',
     ],
   },
   {

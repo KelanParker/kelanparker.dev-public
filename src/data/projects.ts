@@ -8,7 +8,7 @@
  * - Tharu FM MCR (demo) (R7, updated 2026-12-09): the current application, an internal MCR system; screenshots from its
  *   anonymized demo environment (see data/case-studies.ts).
  * - NEXORA: the project source, and the hosted portfolio demo (captured 2026-12-22, online bookings disabled).
- * Screenshots are genuine captures (2026-12-08), in public/images/work/.
+ * Screenshots are genuine captures (2026-12-08; Manuja 2026-12-23), in public/images/work/.
  * Nothing here is invented: no clients, metrics, outcomes or testimonials beyond those records.
  *
  * publication: 'approved' = Kelan confirmed it for the portfolio; 'own' = Kelan's own concept;
@@ -153,11 +153,11 @@ export const projects: Project[] = [
     status: { label: 'Live', tone: 'live' },
     subtitle: 'Cinematographer & filmmaker · filmyingx.online',
     summary:
-      'A cinematic portfolio for a filmmaker and video editor: short films, edits and poster design, streamed from a video library the owner manages without a developer.',
+      'A redesigned portfolio for a filmmaker and video editor: title-card typography, a page for every short film, and streamed video the owner publishes without a developer.',
     features: [
-      'Streamed short films, reel edits and before-and-after work',
+      'Film index with a page and streaming player for every short film',
+      'Reel edits, before-and-after clips and poster design, each in its own format',
       'Admin media library with bulk video upload and poster management',
-      'Contact form that delivers enquiries by email',
     ],
     stack: ['Supabase', 'Bunny Stream', 'Resend', 'Netlify'],
     link: { label: 'Visit the site', href: 'https://filmyingx.online/' },
@@ -165,18 +165,18 @@ export const projects: Project[] = [
     media: {
       kind: 'shots',
       main: shot(
-        'manuja-home',
+        'manuja-portfolio-films',
         [800, 1200, 1600],
         1600,
         1000,
-        'Manuja Creator homepage: a filmmaker checking a camera beside the title “Manuja Creator”',
+        'Short films index on Manuja’s site: five numbered titles in large condensed capitals',
       ),
       inset: shot(
-        'manuja-works',
+        'manuja-portfolio-contact-card',
         [480, 760],
         760,
-        257,
-        'Selected Works section with filters for short films, reel edits, raw edits, before-after and posters',
+        388,
+        'Contact panel with the heading “Have a story to tell?”',
       ),
     },
     theme: 'dark',

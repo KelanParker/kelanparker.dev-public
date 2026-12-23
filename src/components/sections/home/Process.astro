@@ -26,7 +26,7 @@ const [discover, design, build, launch, support] = process as [
 const srcset = (base: string, ext: 'avif' | 'webp', widths: number[]) =>
   widths.map((w) => `${base}-${w}.${ext} ${w}w`).join(', ');
 const portrait = { base: '/images/hero/kelan-portrait', widths: [700, 1000, 1351] };
-const live = { base: '/images/work/manuja-home', widths: [800, 1200, 1600] };
+const live = { base: '/images/work/manuja-portfolio-films', widths: [800, 1200, 1600] };
 
 // Build graphic: a 7 × 5 grid of points (24-unit pitch) and a route that climbs it in small steps.
 const cols = 7;
@@ -352,28 +352,18 @@ const route = 'M16 112H40V88H64V64H112V40H136V16H160';
       transform-origin: 70% 100%;
     }
 
-    /* Crop the live page's side rails (social icons left, scroll hint right) so only the page shows. On
-       narrow cards, anchor on the photographer rather than the middle of the page. */
+    /* Start below the live page's navigation, so it does not run into the card's number. */
     .pc--launch .pc__media {
-      right: -7%;
-      left: -8%;
+      top: -6%;
     }
 
     .pc--launch .pc__media img {
-      object-position: 12% 40%;
+      object-position: left top;
     }
 
-    @media (width >= 600px) {
-      .pc--launch .pc__media img {
-        object-position: 50% 40%;
-      }
-    }
-
-    /* Wide cards: keep the page's title whole; its scroll-hint gutter is barely a sliver here. */
-    @media (width >= 900px) {
-      .pc--launch .pc__media {
-        right: -3%;
-      }
+    /* The page's large film titles would compete with the text, so fade them out behind it. */
+    .pc--launch::after {
+      background: linear-gradient(transparent 14%, rgb(10 10 11 / 0.97) 48%);
     }
 
     @media (hover: hover) {
