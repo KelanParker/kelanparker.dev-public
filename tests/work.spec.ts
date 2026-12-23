@@ -153,6 +153,44 @@ test.describe('selected work: view-case hover and scroll transitions', () => {
     await expect.poll(() => opacity('#pasan-mahela')).toBe(1);
   });
 
+  test('scrolling: every project settles fully visible and holds before the next arrives, at any height', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'desktop sticky presentation');
+    for (const [width, height] of [
+      [1366, 768],
+      [1920, 1080],
+      [2560, 1440],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await toList(page);
+      await expect(page.locator('.work__list')).toHaveAttribute('data-stack', '');
+      const holds = await page.locator('.work__list').evaluate((list) => {
+        const items = [...list.children] as HTMLElement[];
+        // Exact heights: offsetHeight rounds 614.4 down to 614.
+        const step = items[0].getBoundingClientRect().height + parseFloat(getComputedStyle(list).rowGap);
+        const stuck = items.map((li) => parseFloat(getComputedStyle(li).top));
+        // Scroll from the moment card i sticks until card i + 1 enters the viewport.
+        return items.slice(1).map((_, i) => Math.round((step + stuck[i] - window.innerHeight) * 10) / 10);
+      });
+      for (const hold of holds) expect(hold, `${width}x${height}`).toBeGreaterThanOrEqual(200);
+    }
+  });
+
+  test('scrolling: a jump past the section and back leaves no card hidden', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop sticky presentation');
+    await page.goto('/');
+    await expect(page.locator('.work__list')).toHaveAttribute('data-stack', '');
+    const opacities = () =>
+      page.locator('.work__item .card').evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity)));
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(opacities).toEqual([0, 0, 0, 0, 1]);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(opacities).toEqual([1, 1, 1, 1, 1]);
+  });
+
   test('no transitions on phones or with reduced motion', async ({ page, isMobile }) => {
     if (!isMobile) await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');

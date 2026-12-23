@@ -153,6 +153,10 @@
     --header-h: 60px;
     --stack-top: calc(var(--header-h) + var(--sp-4));
     --stack-peek: 8px;
+    /* Sticky project cards: their height always fits below the header, including short laptops. */
+    --stack-card-h: min(80svh, 680px, calc(100svh - var(--stack-top) - var(--sp-5)));
+    /* Scroll distance a settled card holds on its own: about two notches of a mouse wheel. */
+    --stack-dwell: 200px;
 
     /* ── Radii ─────────────────────────────────────────────────── */
     --r-xs: 6px;

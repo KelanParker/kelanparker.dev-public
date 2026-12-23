@@ -687,8 +687,7 @@ const tablets = [
     /* ── Desktop: fixed-height sticky cards ────────────────────────────────── */
     @media (width >= 900px) {
       .card {
-        /* TC6: always fits below the header, including short laptops. */
-        height: min(80svh, 680px, calc(100svh - var(--stack-top) - var(--sp-5)));
+        height: var(--stack-card-h);
         padding: var(--sp-5);
         grid-template-columns: repeat(12, minmax(0, 1fr));
         grid-template-rows: minmax(0, 1fr);

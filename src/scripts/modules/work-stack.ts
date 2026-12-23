@@ -5,8 +5,9 @@
  *
  * - Runs only at ≥ 900px (where the cards stick) with full motion; phones, reduced motion and no-JS
  *   keep the plain sticky stack / list. Nothing is pinned or hijacked: scrolling stays native.
- * - One passive scroll listener, attached only while the list is on screen (IntersectionObserver),
- *   throttled to one frame: all rect reads first, then the style writes (no layout thrash).
+ * - One passive scroll listener, throttled to one frame: all rect reads first, then only the values that
+ *   changed are written. It stays attached while the list is off screen, so a fast jump past the section
+ *   (End, Home, a link) can never leave cards in an old state.
  */
 import type { Cleanup } from '../core/registry';
 
@@ -16,9 +17,9 @@ export function init(list: HTMLElement): Cleanup {
   const items = [...list.querySelectorAll<HTMLElement>(':scope > .work__item')];
   const cards = items.map((li) => li.querySelector<HTMLElement>('.card'));
   let active = false;
-  let listening = false;
   let frame = 0;
   let stuck: number[] = [];
+  let shown: string[] = [];
 
   const measure = () => {
     stuck = items.map((li) => parseFloat(getComputedStyle(li).top) || 0);
@@ -33,7 +34,12 @@ export function init(list: HTMLElement): Cleanup {
       const travel = vh - stuck[i + 1];
       return travel > 0 ? Math.min(1, Math.max(0, (vh - tops[i + 1]) / travel)) : 0;
     });
-    cards.forEach((card, i) => card?.style.setProperty('--p', values[i].toFixed(3)));
+    values.forEach((value, i) => {
+      const p = value.toFixed(3);
+      if (p === shown[i]) return;
+      shown[i] = p;
+      cards[i]?.style.setProperty('--p', p);
+    });
   };
 
   const onScroll = () => {
@@ -44,22 +50,14 @@ export function init(list: HTMLElement): Cleanup {
     onScroll();
   };
 
-  const listen = (on: boolean) => {
-    if (on === listening) return;
-    listening = on;
-    if (on) {
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onResize, { passive: true });
-      onResize();
-    } else {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-    }
+  const stop = () => {
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onResize);
+    cancelAnimationFrame(frame);
+    frame = 0;
+    shown = [];
+    cards.forEach((card) => card?.style.removeProperty('--p'));
   };
-
-  const io = new IntersectionObserver(([entry]) => listen(active && entry.isIntersecting));
 
   const setActive = () => {
     const on = wide.matches && html.dataset.motion !== 'reduce' && items.length > 1;
@@ -67,11 +65,11 @@ export function init(list: HTMLElement): Cleanup {
     active = on;
     list.toggleAttribute('data-stack', on);
     if (on) {
-      io.observe(list);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      onResize();
     } else {
-      io.disconnect();
-      listen(false);
-      cards.forEach((card) => card?.style.removeProperty('--p'));
+      stop();
     }
   };
 
@@ -83,9 +81,7 @@ export function init(list: HTMLElement): Cleanup {
   return () => {
     motion.disconnect();
     wide.removeEventListener('change', setActive);
-    io.disconnect();
-    listen(false);
+    stop();
     list.removeAttribute('data-stack');
-    cards.forEach((card) => card?.style.removeProperty('--p'));
   };
 }

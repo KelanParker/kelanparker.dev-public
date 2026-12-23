@@ -127,9 +127,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
 
     @media (width >= 900px) {
-      /* Scroll distance between cards so each one settles before the next arrives. */
+      /* The next card waits just below the viewport until this one has settled and held for --stack-dwell,
+         at any screen height. A fixed gap let the next card arrive early on taller screens. */
       .work__list {
-        gap: var(--sp-10);
+        gap: calc(100svh - var(--stack-top) - var(--stack-card-h) + var(--stack-dwell));
       }
 
       .work__item {
